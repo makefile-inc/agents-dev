@@ -1,1 +1,1 @@
-bookworm: nmit212/dev-container:base-bookworm-v1
+bookworm: nmit212/dev-container@sha256:b981de883e80ec761f05c1496cb0875d7074d875c1360d32ab2a5ecac2d198d6

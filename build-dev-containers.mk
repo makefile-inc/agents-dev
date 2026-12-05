@@ -142,18 +142,25 @@ function build_dev_image() { \
 		echo_error "cannot tag for $$tp image '$$name'"; \
 		return 1; \
 	fi; \
-	if ! docker_build "$$tag" "__base_image_args" "$$docker_file" "$$full_dir"; then \
+	local result_tag=""; \
+	if ! RES_TAG_DEST_VAR="result_tag" docker_build "$$tag" "__base_image_args" "$$docker_file" "$$full_dir"; then \
 		echo_error "cannot build $$tp image '$$name'"; \
 		return 1; \
 	fi; \
-	local tags_file="$${tp_dir}/$(__BASE_IMAGES_TAGS_BASENAME)"; \
-	if ! touch "$$tags_file"; then \
-		echo_error "cannot touch $$tp tags file '$$tags_file'"; \
-		return 1; \
-	fi; \
-	if ! "$$yq_b" -i ".$$name = \"$$tag\"" "$$tags_file"; then \
-		echo_error "cannot set tag '$$tag' for $$tp image '$$name' in tags file '$$tags_file'"; \
-		return 1; \
+	if [ -n "$${WRITE_TAGS:-}" ]; then \
+		if [ -z "$$result_tag" ]; then \
+			echo_error "result tag after build is empty for $$tp image '$$name'"; \
+			return 1; \
+		fi; \
+		local tags_file="$${tp_dir}/$(__BASE_IMAGES_TAGS_BASENAME)"; \
+		if ! touch "$$tags_file"; then \
+			echo_error "cannot touch $$tp tags file '$$tags_file'"; \
+			return 1; \
+		fi; \
+		if ! "$$yq_b" -i ".$$name = \"$$result_tag\"" "$$tags_file"; then \
+			echo_error "cannot set tag '$$tag' for $$tp image '$$name' in tags file '$$tags_file'"; \
+			return 1; \
+		fi; \
 	fi; \
 	return 0; \
 }; \
@@ -194,9 +201,6 @@ agent-dev/dev-containers/base/build: install/yq
 		exit_with_err "Build base images failed"; \
 	fi
 
-agent-dev/dev-containers/base/build-and-push: export DOCKER_IMAGE_BUILD_AND_PUSH = true
-agent-dev/dev-containers/base/build-and-push: agent-dev/dev-containers/base/build
-
 agent-dev/dev-containers/final/build: install/yq
 	@${INCLUDE_BUILD_BASE} \
 	function __build_finals() { \
@@ -215,10 +219,8 @@ agent-dev/dev-containers/final/build: install/yq
 		exit_with_err "Build final images failed"; \
 	fi
 
-agent-dev/dev-containers/final/build-and-push: export DOCKER_IMAGE_BUILD_AND_PUSH = true
-agent-dev/dev-containers/final/build-and-push: agent-dev/dev-containers/final/build
+agent-dev/dev-containers/deploy: export DOCKER_IMAGE_BUILD_AND_PUSH = true
+agent-dev/dev-containers/deploy: export export WRITE_TAGS = true
+agent-dev/dev-containers/deploy: agent-dev/dev-containers/base/build agent-dev/dev-containers/final/build
 
-agent-dev/dev-containers/deploy/all: export DOCKER_IMAGE_BUILD_AND_PUSH = true
-agent-dev/dev-containers/deploy/all: agent-dev/dev-containers/base/build agent-dev/dev-containers/final/build
-
-.PHONY: agent-dev/dev-containers/base/build agent-dev/dev-containers/base/build-and-push agent-dev/dev-containers/final/build agent-dev/dev-containers/final/build-and-push agent-dev/dev-containers/base/rebuild-all agent-dev/dev-containers/deploy/all
+.PHONY: agent-dev/dev-containers/base/build agent-dev/dev-containers/final/build agent-dev/dev-containers/deploy
