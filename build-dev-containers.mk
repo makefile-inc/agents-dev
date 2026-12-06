@@ -1,3 +1,6 @@
+# Copyright 2026
+# license that can be found in the LICENSE file.
+
 __BASE_TAG_DEV_CONTAINER = nmit212/dev-container
 
 __BASE_IMAGES_DIR = $(CURDIR)/dev-containers/base
@@ -12,6 +15,7 @@ define INCLUDE_BUILD_BASE
 ${INCLUDE_FS_CONSUME} \
 ${INCLUDE_SPLIT} \
 ${INCLUDE_DOCKER_UTILS} \
+${INCLUDE_YAML_UTILS} \
 function get_dir_path_from_dockerfile() { \
 	local docker_file="$$1"; \
 	local real=""; \
@@ -82,28 +86,13 @@ function get_build_args_for_dockerfile() { \
 	if [ ! -f "$$build_args_file" ]; then \
 		return 0; \
 	fi; \
-	local -n __dest_build_args="$$dest_dict_name"; \
-	local yq_b="$(YQ_BIN_FULL)"; \
-	if ! "$$yq_b" '.' "$$build_args_file" > /dev/null; then \
-		echo_error "build args file '$$build_args_file' is invalid yaml"; \
-		return 1; \
-	fi; \
-	for k in $$("$$yq_b" '. | keys[]' "$$build_args_file"); do \
-		local v_pat=".$$k"; \
-		local v=""; \
-		if ! v="$$("$$yq_b" -r "$$v_pat" "$$build_args_file")"; then \
-			echo_error "cannot extract value for key '$$k' from build args file '$$build_args_file'"; \
-			return 1; \
-		fi; \
-		__dest_build_args["$$k"]="$$v"; \
-	done; \
-	return 0; \
+	yaml_extract_key_val_from_file "$$build_args_file" "$$dest_dict_name"; \
+	return $$?; \
 }; \
 function build_dev_image() { \
 	local name="$$1"; \
 	local tp="$$2"; \
 	local base_image_name="$${3:-}"; \
-	local yq_b="$(YQ_BIN_FULL)"; \
 	if [ ! -d "$$name" ]; then \
 		return 254; \
 	fi; \
@@ -127,7 +116,7 @@ function build_dev_image() { \
 	if [ -n "$$base_image_name" ]; then \
 		local base_image_tag=""; \
 		local base_tags_file="$(__BASE_IMAGES_TAGS_FILE)"; \
-		if ! base_image_tag="$$("$$yq_b" -re ".$${base_image_name}" "$$base_tags_file")"; then \
+		if ! base_image_tag="$$(yaml_extract_val_from_file "$$base_tags_file" "$$base_image_name" )"; then \
 			echo_error "cannot extract base image '$$base_image_name' for $$tp image '$$name' from '$$base_tags_file'"; \
 			return 1; \
 		fi; \
@@ -157,7 +146,7 @@ function build_dev_image() { \
 			echo_error "cannot touch $$tp tags file '$$tags_file'"; \
 			return 1; \
 		fi; \
-		if ! "$$yq_b" -i ".$$name = \"$$result_tag\"" "$$tags_file"; then \
+		if ! yaml_set_key_in_file "$$tags_file" "$$name" "$$result_tag"; then \
 			echo_error "cannot set tag '$$tag' for $$tp image '$$name' in tags file '$$tags_file'"; \
 			return 1; \
 		fi; \

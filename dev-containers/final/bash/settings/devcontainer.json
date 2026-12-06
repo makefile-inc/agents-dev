@@ -1,9 +1,6 @@
 {
   "name": "Bash & Agent Sandbox",
-  "build": {
-    "dockerfile": "Dockerfile",
-    "context": "."
-  },
+  "image": "__INVALID__",
   "customizations": {
     "vscode": {
       "extensions": [
@@ -22,5 +19,5 @@
   "mounts": [
     "source=cline-storage,target=/home/vscode/.vscode-server/data/User/globalStorage/saoudrizwan.claude-dev,type=volume"
   ],
-  "postCreateCommand": "sudo chown -R vscode:vscode /home/vscode/.vscode-server/data/User/globalStorage/saoudrizwan.claude-dev"
+  "postCreateCommand": "sudo chown -R vscode:vscode /home/vscode/.vscode-server/data/User/globalStorage/saoudrizwan.claude-dev && /pre-start.sh"
 }
