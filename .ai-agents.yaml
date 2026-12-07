@@ -1,0 +1,7 @@
+base:
+  dev_container: bash
+  skills:
+  - makefile
+  - makefile.inc
+
+custom_skills: []

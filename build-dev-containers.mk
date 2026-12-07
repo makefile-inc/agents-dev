@@ -3,8 +3,10 @@
 
 __BASE_TAG_DEV_CONTAINER = nmit212/dev-container
 
-__BASE_IMAGES_DIR = $(CURDIR)/dev-containers/base
-__BASE_IMAGES_FINAL_DIR = $(CURDIR)/dev-containers/final
+__BASE_DEV_CONTAINERS_DIR = $(CURDIR)/dev-containers
+__BASE_DEV_CONTAINERS_SCRIPTS_DIR = $(__BASE_DEV_CONTAINERS_DIR)/.scripts
+__BASE_IMAGES_DIR = $(__BASE_DEV_CONTAINERS_DIR)/base
+__BASE_IMAGES_FINAL_DIR = $(__BASE_DEV_CONTAINERS_DIR)/final
 
 __BASE_IMAGES_TAGS_BASENAME = tags.yaml
 __BASE_IMAGES_TAGS_FILE = $(__BASE_IMAGES_DIR)/$(__BASE_IMAGES_TAGS_BASENAME)
@@ -102,6 +104,15 @@ function build_dev_image() { \
 		echo_error "cannot extract realpath from $$tp image dir '$$name'"; \
 		return 1; \
 	fi; \
+	local -a pre_init_copy_dirs=( \
+		"$(__BASE_DEV_CONTAINERS_SCRIPTS_DIR)" \
+	); \
+	for cp_dir in "$${pre_init_copy_dirs[@]}"; do \
+		if ! cp -R "$$cp_dir" "$$full_dir"; then \
+			echo_error "Cannot copy pre-init dir '$$cp_dir' to context dir '$$full_dir'"; \
+			return 1; \
+		fi; \
+	done; \
 	local tp_dir=""; \
 	if ! tp_dir="$$(dirname "$$full_dir")"; then \
 		echo_error "cannot extract $$tp dir from '$$full_dir'"; \

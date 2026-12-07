@@ -38,15 +38,17 @@ function __ai_settings_validate_file() { \
 }; \
 function __print_ai_sync_success() { \
 	echo_info "AI $${1:-} synced!"; \
-	echo_info "Set envs in '$(__DEV_CONTAINER_DIR)/.env' for running dev container"; \
-	echo_info "and run dev container"
+	if [ -f "$(__DEV_CONTAINER_DIR)/.env" ]; then \
+		echo_info "Set envs in '$(__DEV_CONTAINER_DIR)/.env' for running dev container"; \
+		echo_info "and run dev container"; \
+	fi; \
 }; \
 function __consume_skill_dir() { \
 	local skill_dir="$$1"; \
 	local dest_dict_name="$$2"; \
 	local real=""; \
 	if ! real="$$(realpath "$$skill_dir")"; then \
-		echo_err "Cannot get real path for skill '$$skill_dir'"; \
+		echo_error "Cannot get real path for skill '$$skill_dir'"; \
 		return 1; \
 	fi; \
 	if [ ! -d "$$real" ] || [ ! -f "$${real}/SKILL.md" ]; then \
@@ -71,7 +73,7 @@ function ai_settings_extract_base() { \
 	if [[ "$$base" == "null" ]]; then \
 		base=""; \
 	fi; \
-	echo -n "$$(trim_spaces $$base)"; \
+	echo -n "$$(trim_spaces "$$base")"; \
 	return 0; \
 }; \
 function ai_sync_dev_container() { \
@@ -85,34 +87,34 @@ function ai_sync_dev_container() { \
 	fi; \
 	local final_dir="$(__FINAL_IMAGES_DIR)/$${dev_container}"; \
 	if [ ! -d "$$final_dir" ]; then \
-		echo_err "Final image dir for dev container '$$dev_container' not found or not dir"; \
+		echo_error "Final image dir for dev container '$$dev_container' not found or not dir"; \
 		return 1; \
 	fi; \
 	local dev_container_json_name="devcontainer.json"; \
 	local dev_container_json="$${final_dir}/settings/$${dev_container_json_name}"; \
 	if [ ! -f "$$dev_container_json" ]; then \
-		echo_err "$${dev_container_json_name} not found or not file for '$$dev_container'"; \
+		echo_error "$${dev_container_json_name} not found or not file for '$$dev_container'"; \
 		return 1; \
 	fi; \
 	local dest_dir="$(__DEV_CONTAINER_DIR)"; \
 	local json_dest="$${dest_dir}/$${dev_container_json_name}"; \
 	if ! cp "$$dev_container_json" "$$json_dest"; then \
-		echo_err "cannot copy $${dev_container_json_name} from '$$dev_container_json' to '$$dest_dir' for '$$dev_container'"; \
+		echo_error "cannot copy $${dev_container_json_name} from '$$dev_container_json' to '$$dest_dir' for '$$dev_container'"; \
 		return 1; \
 	fi; \
 	local tags_file="$(__FINAL_IMAGES_DIR)/tags.yaml"; \
 	local target_tag=""; \
 	if ! target_tag="$$(yaml_extract_val_from_file "$$tags_file" "$$dev_container")"; then \
-		echo_err "extract target tag for '$$dev_container'"; \
+		echo_error "extract target tag for '$$dev_container'"; \
 		return 1; \
 	fi; \
 	if [[ "$$target_tag" == "" || "$$target_tag" == "null" ]]; then \
-		echo_err "cannot found target tag for '$$dev_container'"; \
+		echo_error "cannot found target tag for '$$dev_container'"; \
 		return 1; \
 	fi; \
 	target_tag="$$(trim_spaces "$$target_tag")"; \
 	if ! yaml_set_key_in_file "$$json_dest" "image" "$$target_tag"; then \
-		echo_err "cannot set target tag for '$$dev_container' in file '$$json_dest'"; \
+		echo_error "cannot set target tag for '$$dev_container' in file '$$json_dest'"; \
 		return 1; \
 	fi; \
 	local dot_env="$${dest_dir}/.env"; \
@@ -127,8 +129,8 @@ function ai_sync_dev_container() { \
 }; \
 function ai_sync_skills() { \
 	local skills_arr_name="$$1"; \
-	local skills_source_dir="$$2; \
-	local skills_dest_dir="$$3; \
+	local skills_source_dir="$$2"; \
+	local skills_dest_dir="$$3"; \
 	local -n __skills_arr="$$skills_arr_name"; \
 	if [[ "$${#__skills_arr[@]}" == "0" ]]; then \
 		echo_warn "Skills names is empty. Skip sync skills"; \
@@ -149,16 +151,16 @@ function ai_sync_skills() { \
 	for sn_root in "$${__skills_arr[@]}"; do \
 		local sn_root_dir="$${skills_source_dir}/$${sn_root}"; \
 		if [ ! -d "$$sn_root_dir" ]; then \
-			echo_err "Skills suit '$$sn_root' not found"; \
+			echo_error "Skills suit '$$sn_root' not found"; \
 			return 1; \
 		fi; \
 		local -A skill_suit_skills=(); \
 		if ! foreach_dir_by_glob "$$sn_root_dir" "*" "__consume_skill_dir" "skill_suit_skills"; then \
-			echo_err "Cannot extract skills suit skills for '$$sn_root'"; \
+			echo_error "Cannot extract skills suit skills for '$$sn_root'"; \
 			return 1; \
 		fi; \
 		if [[ "$${#skill_suit_skills[@]}" == 0 ]]; then \
-			echo_err "Skills suit '$$sn_root' is empty"; \
+			echo_error "Skills suit '$$sn_root' is empty"; \
 			return 1; \
 		fi; \
 		local sn_name=""; \
@@ -167,12 +169,12 @@ function ai_sync_skills() { \
 		done; \
 	done; \
 	if [[ "$${#skills_to_sync[@]}" == 0 ]]; then \
-		echo_err "Not found skills for sync"; \
+		echo_error "Not found skills for sync"; \
 		return 1; \
 	fi; \
 	local -A cur_skills=(); \
 	if ! foreach_dir_by_glob "$$skills_dest_dir" "*" "__consume_skill_dir" "cur_skills"; then \
-		echo_err "cannot consume current skills paths"; \
+		echo_error "cannot consume current skills paths"; \
 		return 1; \
 	fi; \
 	local cur_name=""; \
@@ -192,7 +194,7 @@ function ai_sync_skills() { \
 		echo_info "Sync skill '$$sync_name' from '$$src' to '$$dst'"; \
 		rm -rf "$$dst"; \
 		if ! cp -r "$$src" "$$dst"; then \
-			echo_err "cannot copy skill from '$$src' to '$$dst'"; \
+			echo_error "cannot copy skill from '$$src' to '$$dst'"; \
 			return 1; \
 		fi; \
 	done; \
@@ -211,13 +213,14 @@ ai/sync/dev-container: .devcontainer ## Init/sync agents dev container in projec
 	@${INCLUDE_AGENTS} \
 	sett_file="$(__AI_SETTINGS_FILE)"; \
 	base=""; \
-	if ! base="$$(ai_settings_extract_base "$$sett_file" "base")"; then \
+	if ! base="$$(ai_settings_extract_base "$$sett_file")"; then \
 		exit_with_err "Cannot init/sync dev container for agents"; \
 	fi; \
 	if [ -z "$$base" ]; then \
 		echo_warn "Base settings name not found. Skip init/sync dev container for agents"; \
 		exit 0; \
 	fi; \
+	agents_bases_file="$(__AGENTS_BASES_FILE)"; \
 	dev_container=""; \
 	if ! dev_container="$$(yaml_extract_val_from_file "$$agents_bases_file" "[$$base].dev_container")"; then \
 		exit_with_err "Cannot extract dev image for base '$$base'. Cannot init/sync dev container for agents"; \
@@ -225,11 +228,11 @@ ai/sync/dev-container: .devcontainer ## Init/sync agents dev container in projec
 	if ! ai_sync_dev_container "$$dev_container" "$$base"; then \
 		exit_with_err "Cannot init/sync dev container"; \
 	fi; \
-	__print_ai_sync_success "dev container"; \
+	__print_ai_sync_success "dev container"
 
 ai/cleanup/dev-container: ## Remove dev container settings from project
-	@r_dir="$(__DEV_CONTAINER_DIR)"
-	if [ -d "$$r_dir" ]; then \
+	@r_dir="$(__DEV_CONTAINER_DIR)"; \
+	if [ ! -d "$$r_dir" ]; then \
 		exit 0; \
 	fi; \
 	rm -rvf "$$r_dir"
@@ -239,12 +242,12 @@ ai/cleanup/dev-container: ## Remove dev container settings from project
 .agents/skills:
 	@mkdir -p "$(__SKILLS_DEST_DIR)"
 
-ai/sync/skills: .devcontainer .agents/skills ## Init/sync agents skills in project
+ai/sync/skills: .agents/skills ## Init/sync agents skills in project
 	@##~ $(CURDIR)/.ai-agents.yaml - this file should prepared
 	@${INCLUDE_AGENTS} \
 	sett_file="$(__AI_SETTINGS_FILE)"; \
 	base=""; \
-	if ! base="$$(ai_settings_extract_base "$$sett_file" "base")"; then \
+	if ! base="$$(ai_settings_extract_base "$$sett_file")"; then \
 		exit_with_err "Cannot init/sync skills for agents"; \
 	fi; \
 	declare -a base_skills=(); \
@@ -266,8 +269,8 @@ ai/sync/skills: .devcontainer .agents/skills ## Init/sync agents skills in proje
 	fi
 
 ai/cleanup/skills: ## Remove only skills from project
-	@r_dir="$(__SKILLS_DEST_DIR)"
-	if [ -d "$$r_dir" ]; then \
+	@r_dir="$(__SKILLS_DEST_DIR)"; \
+	if [ ! -d "$$r_dir" ]; then \
 		exit 0; \
 	fi; \
 	rm -rvf "$$r_dir"
