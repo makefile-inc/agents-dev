@@ -15,6 +15,8 @@ __DEV_CONTAINERS_ROOT_DIR ?= $(__INC_MK_AI_ROOT_DIR)/dev-containers
 __FINAL_IMAGES_DIR ?= $(__DEV_CONTAINERS_ROOT_DIR)/final
 __DEV_CONTAINERS_ENVS_EXAMPLE_FILE ?= $(__DEV_CONTAINERS_ROOT_DIR)/example.env
 
+__AI_FORBIDDEN_BASE_SUITS ?= external
+
 define INCLUDE_AGENTS
 ${INCLUDE_ECHO} \
 ${INCLUDE_YAML_UTILS} \
@@ -46,6 +48,7 @@ function __print_ai_sync_success() { \
 function __consume_skill_dir() { \
 	local skill_dir="$$1"; \
 	local dest_dict_name="$$2"; \
+	local allowed_root="$${3:-}"; \
 	local real=""; \
 	if ! real="$$(realpath "$$skill_dir")"; then \
 		echo_error "Cannot get real path for skill '$$skill_dir'"; \
@@ -54,10 +57,28 @@ function __consume_skill_dir() { \
 	if [ ! -d "$$real" ] || [ ! -f "$${real}/SKILL.md" ]; then \
 		return 254; \
 	fi; \
+	if [ -n "$$allowed_root" ] && [[ "$$real" != "$${allowed_root}/"* ]]; then \
+		echo_error "Skill path '$$skill_dir' resolves to '$$real', which is outside allowed root '$$allowed_root'"; \
+		return 1; \
+	fi; \
 	local skill_name=""; \
-	skill_name="$$(basename "$$real")"; \
+	skill_name="$$(basename "$$skill_dir")"; \
 	local -n __dst_cur_skills="$$dest_dict_name"; \
 	__dst_cur_skills["$$skill_name"]="$$real"; \
+	return 0; \
+}; \
+function __collect_all_managed_skill_names() { \
+	local src_root="$$1"; \
+	local dest_dict_name="$$2"; \
+	local -n __dst_managed="$$dest_dict_name"; \
+	local skill_md=""; \
+	while IFS= read -r -d '' skill_md; do \
+		local skill_dir=""; \
+		skill_dir="$$(dirname "$$skill_md")"; \
+		local skill_name=""; \
+		skill_name="$$(basename "$$skill_dir")"; \
+		__dst_managed["$$skill_name"]=1; \
+	done < <($(FIND_BIN) "$$src_root" -mindepth 2 -maxdepth 5 \( -type f -o -type l \) -name "SKILL.md" -print0); \
 	return 0; \
 }; \
 function ai_settings_extract_base() { \
@@ -74,6 +95,37 @@ function ai_settings_extract_base() { \
 		base=""; \
 	fi; \
 	echo -n "$$(trim_spaces "$$base")"; \
+	return 0; \
+}; \
+function ai_validate_base_skill_name() { \
+	local skill_entry="$$1"; \
+	if [ -z "$$skill_entry" ]; then \
+		echo_error "Base skill name cannot be empty"; \
+		return 1; \
+	fi; \
+	if [[ "$$skill_entry" == *"/"* ]]; then \
+		echo_error "Base skill '$$skill_entry' cannot contain '/'"; \
+		return 1; \
+	fi; \
+	local forbidden=""; \
+	for forbidden in $(__AI_FORBIDDEN_BASE_SUITS); do \
+		if [[ "$$skill_entry" == "$$forbidden" ]]; then \
+			echo_error "Base skill '$$skill_entry' is forbidden in base configuration"; \
+			return 1; \
+		fi; \
+	done; \
+	return 0; \
+}; \
+function ai_validate_custom_skill_path() { \
+	local skill_entry="$$1"; \
+	if [ -z "$$skill_entry" ]; then \
+		echo_error "Custom skill path cannot be empty"; \
+		return 1; \
+	fi; \
+	if [[ "$$skill_entry" == /* || "$$skill_entry" == *".."* ]]; then \
+		echo_error "Custom skill path '$$skill_entry' must be relative without '..'"; \
+		return 1; \
+	fi; \
 	return 0; \
 }; \
 function ai_sync_dev_container() { \
@@ -146,18 +198,30 @@ function ai_sync_skills() { \
 		echo_error "Skills destination dir not passed as third arg"; \
 		return 1; \
 	fi; \
+	local real_src_root=""; \
+	if ! real_src_root="$$(realpath "$$skills_source_dir")"; then \
+		echo_error "Cannot resolve real path for skills source dir '$$skills_source_dir'"; \
+		return 1; \
+	fi; \
 	local -A skills_to_sync=(); \
 	local sn_root=""; \
 	for sn_root in "$${__skills_arr[@]}"; do \
 		local sn_root_dir="$${skills_source_dir}/$${sn_root}"; \
 		if [ ! -d "$$sn_root_dir" ]; then \
-			echo_error "Skills suit '$$sn_root' not found"; \
+			echo_error "Skills path '$$sn_root' not found"; \
 			return 1; \
 		fi; \
 		local -A skill_suit_skills=(); \
-		if ! foreach_dir_by_glob "$$sn_root_dir" "*" "__consume_skill_dir" "skill_suit_skills"; then \
-			echo_error "Cannot extract skills suit skills for '$$sn_root'"; \
-			return 1; \
+		if [ -f "$${sn_root_dir}/SKILL.md" ]; then \
+			if ! __consume_skill_dir "$$sn_root_dir" "skill_suit_skills" "$$real_src_root"; then \
+				echo_error "Cannot consume single skill '$$sn_root'"; \
+				return 1; \
+			fi; \
+		else \
+			if ! foreach_dir_by_glob "$$sn_root_dir" "*" "__consume_skill_dir" "skill_suit_skills" "$$real_src_root"; then \
+				echo_error "Cannot extract skills suit skills for '$$sn_root'"; \
+				return 1; \
+			fi; \
 		fi; \
 		if [[ "$${#skill_suit_skills[@]}" == 0 ]]; then \
 			echo_error "Skills suit '$$sn_root' is empty"; \
@@ -172,6 +236,11 @@ function ai_sync_skills() { \
 		echo_error "Not found skills for sync"; \
 		return 1; \
 	fi; \
+	local -A managed_skills=(); \
+	if ! __collect_all_managed_skill_names "$$real_src_root" "managed_skills"; then \
+		echo_error "Cannot collect managed skills index"; \
+		return 1; \
+	fi; \
 	local -A cur_skills=(); \
 	if ! foreach_dir_by_glob "$$skills_dest_dir" "*" "__consume_skill_dir" "cur_skills"; then \
 		echo_error "cannot consume current skills paths"; \
@@ -181,7 +250,11 @@ function ai_sync_skills() { \
 	for cur_name in "$${!cur_skills[@]}"; do \
 		if [ ! -v "skills_to_sync[$$cur_name]" ]; then \
 			local s_rm="$${cur_skills[$$cur_name]}"; \
-			echo_warn "Found obsolete skill for delete '$$s_rm'"; \
+			if [ ! -v "managed_skills[$$cur_name]" ]; then \
+				echo_info "Keep unmanaged local skill '$$cur_name' at '$$s_rm'"; \
+				continue; \
+			fi; \
+			echo_warn "Found obsolete managed skill for delete '$$s_rm'"; \
 			if ! rm -rf "$$s_rm"; then \
 				echo_warn "Cannot remove skill '$$s_rm'"; \
 			fi; \
@@ -193,7 +266,7 @@ function ai_sync_skills() { \
 		local dst="$${skills_dest_dir}/$${sync_name}"; \
 		echo_info "Sync skill '$$sync_name' from '$$src' to '$$dst'"; \
 		rm -rf "$$dst"; \
-		if ! cp -r "$$src" "$$dst"; then \
+		if ! cp -rL "$$src" "$$dst"; then \
 			echo_error "cannot copy skill from '$$src' to '$$dst'"; \
 			return 1; \
 		fi; \
@@ -256,13 +329,25 @@ ai/sync/skills: .agents/skills ## Init/sync agents skills in project
 		if ! yaml_extract_array_from_file "$$agents_bases_file" "[$$base].skills" "base_skills"; then \
 			exit_with_err "Cannot extract skills for base '$$base'. Cannot init/sync agents files"; \
 		fi; \
+		for s_base in "$${base_skills[@]}"; do \
+			if ! ai_validate_base_skill_name "$$s_base"; then \
+				exit_with_err "Invalid base skill configuration for base '$$base'"; \
+			fi; \
+		done; \
 	fi; \
-	declare -a all_skills=(); \
-	if ! yaml_extract_array_from_file "$$sett_file" "custom_skills" "all_skills"; then \
+	declare -a custom_skills=(); \
+	if ! yaml_extract_array_from_file "$$sett_file" "custom_skills" "custom_skills"; then \
 		exit_with_err "Cannot extract custom skills. Cannot init/sync agents files"; \
 	fi; \
+	declare -a all_skills=(); \
 	for s_base in "$${base_skills[@]}"; do \
 		all_skills+=("$$s_base"); \
+	done; \
+	for s_custom in "$${custom_skills[@]}"; do \
+		if ! ai_validate_custom_skill_path "$$s_custom"; then \
+			exit_with_err "Invalid custom skill configuration"; \
+		fi; \
+		all_skills+=("$$s_custom"); \
 	done; \
 	if ! ai_sync_skills "all_skills" "$(__SKILLS_SRC_DIR)" "$(__SKILLS_DEST_DIR)"; then \
 		exit_with_err "Cannot init/sync agents files"; \
