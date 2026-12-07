@@ -62,7 +62,7 @@ function __consume_skill_dir() { \
 		return 1; \
 	fi; \
 	local skill_name=""; \
-	skill_name="$$(basename "$$skill_dir")"; \
+	skill_name="$$(basename "$$real")"; \
 	local -n __dst_cur_skills="$$dest_dict_name"; \
 	__dst_cur_skills["$$skill_name"]="$$real"; \
 	return 0; \
@@ -81,14 +81,14 @@ function __collect_all_managed_skill_names() { \
 	done < <($(FIND_BIN) "$$src_root" -mindepth 2 -maxdepth 5 \( -type f -o -type l \) -name "SKILL.md" -print0); \
 	return 0; \
 }; \
-function ai_settings_extract_base() { \
+function ai_settings_extract_suit_name() { \
 	local sett_file="$$1"; \
 	if ! __ai_settings_validate_file "$$sett_file"; then \
 		return 1; \
 	fi; \
 	local base=""; \
-	if ! base="$$(yaml_extract_val_from_file "$$sett_file" "base")"; then \
-		echo_error "Cannot extract base for settings file '$$sett_file'"; \
+	if ! base="$$(yaml_extract_val_from_file "$$sett_file" "suit")"; then \
+		echo_error "Cannot extract base suit name for settings file '$$sett_file'"; \
 		return 1; \
 	fi; \
 	if [[ "$$base" == "null" ]]; then \
@@ -132,7 +132,7 @@ function ai_sync_dev_container() { \
 	local dev_container="$$1"; \
 	local base="$${2:-}"; \
 	if [[ "$$dev_container" == "" || "$$dev_container" == "null" ]]; then \
-		echo_warn "dev container for base '$$base' not set. Skip"; \
+		echo_warn "dev container not set. Skip"; \
 		echo_warn "If you need remove dev container, please remove manually from '$(__DEV_CONTAINER_DIR)'"; \
 		echo_warn "or use target ai/cleanup/dev-container"; \
 		return 0; \
@@ -165,7 +165,7 @@ function ai_sync_dev_container() { \
 		return 1; \
 	fi; \
 	target_tag="$$(trim_spaces "$$target_tag")"; \
-	if ! yaml_set_key_in_file "$$json_dest" "image" "$$target_tag"; then \
+	if ! AS_JSON=true yaml_set_key_in_file "$$json_dest" "image" "$$target_tag"; then \
 		echo_error "cannot set target tag for '$$dev_container' in file '$$json_dest'"; \
 		return 1; \
 	fi; \
@@ -218,7 +218,7 @@ function ai_sync_skills() { \
 				return 1; \
 			fi; \
 		else \
-			if ! foreach_dir_by_glob "$$sn_root_dir" "*" "__consume_skill_dir" "skill_suit_skills" "$$real_src_root"; then \
+			if ! NO_WARN=true foreach_dir_by_glob "$$sn_root_dir" "*" "__consume_skill_dir" "skill_suit_skills" "$$real_src_root"; then \
 				echo_error "Cannot extract skills suit skills for '$$sn_root'"; \
 				return 1; \
 			fi; \
@@ -242,7 +242,7 @@ function ai_sync_skills() { \
 		return 1; \
 	fi; \
 	local -A cur_skills=(); \
-	if ! foreach_dir_by_glob "$$skills_dest_dir" "*" "__consume_skill_dir" "cur_skills"; then \
+	if ! NO_WARN=true foreach_dir_by_glob "$$skills_dest_dir" "*" "__consume_skill_dir" "cur_skills"; then \
 		echo_error "cannot consume current skills paths"; \
 		return 1; \
 	fi; \
@@ -286,16 +286,15 @@ ai/sync/dev-container: .devcontainer ## Init/sync agents dev container in projec
 	@${INCLUDE_AGENTS} \
 	sett_file="$(__AI_SETTINGS_FILE)"; \
 	base=""; \
-	if ! base="$$(ai_settings_extract_base "$$sett_file")"; then \
+	if ! base="$$(ai_settings_extract_suit_name "$$sett_file")"; then \
 		exit_with_err "Cannot init/sync dev container for agents"; \
 	fi; \
 	if [ -z "$$base" ]; then \
-		echo_warn "Base settings name not found. Skip init/sync dev container for agents"; \
+		echo_warn "Base suit name not found. Skip init/sync dev container for agents"; \
 		exit 0; \
 	fi; \
 	agents_bases_file="$(__AGENTS_BASES_FILE)"; \
-	dev_container=""; \
-	if ! dev_container="$$(yaml_extract_val_from_file "$$agents_bases_file" "[$$base].dev_container")"; then \
+	if ! dev_container="$$(yaml_extract_val_from_file "$$agents_bases_file" "[\"$$base\"].dev_container")"; then \
 		exit_with_err "Cannot extract dev image for base '$$base'. Cannot init/sync dev container for agents"; \
 	fi; \
 	if ! ai_sync_dev_container "$$dev_container" "$$base"; then \
@@ -320,13 +319,13 @@ ai/sync/skills: .agents/skills ## Init/sync agents skills in project
 	@${INCLUDE_AGENTS} \
 	sett_file="$(__AI_SETTINGS_FILE)"; \
 	base=""; \
-	if ! base="$$(ai_settings_extract_base "$$sett_file")"; then \
+	if ! base="$$(ai_settings_extract_suit_name "$$sett_file")"; then \
 		exit_with_err "Cannot init/sync skills for agents"; \
 	fi; \
 	declare -a base_skills=(); \
 	if [ -n "$$base" ]; then \
 		agents_bases_file="$(__AGENTS_BASES_FILE)"; \
-		if ! yaml_extract_array_from_file "$$agents_bases_file" "[$$base].skills" "base_skills"; then \
+		if ! yaml_extract_array_from_file "$$agents_bases_file" "[\"$$base\"].skills" "base_skills"; then \
 			exit_with_err "Cannot extract skills for base '$$base'. Cannot init/sync agents files"; \
 		fi; \
 		for s_base in "$${base_skills[@]}"; do \

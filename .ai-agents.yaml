@@ -1,7 +1,3 @@
-base:
-  dev_container: bash
-  skills:
-  - makefile
-  - makefile.inc
+suit: "makefile.inc"
 
 custom_skills: []
