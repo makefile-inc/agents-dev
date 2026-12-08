@@ -297,32 +297,31 @@ Prepare and sync `vscode` dev container for repo.
 - `ai/sync/dev-container` - init/sync agents dev container in project.
 
   Params:
-  - `$(CURDIR)/.ai-agents.yaml` - configuration file specifying `suit` and `custom_skills`. Required.
-
-    Example:
-    ```Makefile
-    sync-dev: ## Sync project dev container
-    	@\$(MAKE) ai/sync/dev-container
-    ```
-
+  - `$(CURDIR)/.ai-agents.yaml` - configuration file specifying `suit` and `custom_skills`. 
+  
+    **File should created before run target!**
 - `ai/cleanup/dev-container` - remove dev container settings from project.
-
-    Example:
-    ```Makefile
-    clean-dev: ## Clean project dev container
-    	@\$(MAKE) ai/cleanup/dev-container
-    ```
 
 ### Agents skills
 
 Prepare and sync skills for repo.
 
-- `ai/sync/skills` - init/sync agents skills in project (requires prepared `.ai-agents.yaml`).
-- `ai/cleanup/skills` - remove `.agents/skills` directory from project.
-- `ai/sync` - init/sync both agents dev container and skills in project (requires prepared `.ai-agents.yaml`).
+- `ai/sync/skills` - init/sync agents skills in project.
+    
+    Params:
+    - `$(CURDIR)/.ai-agents.yaml` - configuration file specifying `suit` and `custom_skills`. 
+  
+      **File should created before run target!**
+- `ai/sync` - init/sync both agents dev container and skills in project.
+    
+    Params:
+    - `$(CURDIR)/.ai-agents.yaml` - configuration file specifying `suit` and `custom_skills`. 
+  
+      **File should created before run target!**
 - `ai/ls/suits` - list available base AI skills suits.
 - `ai/ls/external` - list available synced external AI skills repositories.
-- `ai/ls` - list all available base suits and external AI skills repositori
+- `ai/ls` - list all available base suits and external AI skills repositories.
+- `ai/cleanup/skills` - remove `.agents/skills` directory from project.
 
 ## Development
 
