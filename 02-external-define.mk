@@ -77,6 +77,25 @@ function ai_sync_external_repos() { \
 			echo_error "Invalid external repository directory name '$$repo_name'"; \
 			return 1; \
 		fi; \
+		local stat_key_prefix="[\"$$repo_name\"]"; \
+		local prev_commit=""; \
+		prev_commit="$$(yaml_extract_val_from_file "$$stat_file" "$${stat_key_prefix}.commit" 2>/dev/null || true)"; \
+		prev_commit="$$(trim_spaces "$$prev_commit")"; \
+		if [[ "$$prev_commit" == "null" ]]; then \
+			prev_commit=""; \
+		fi; \
+		local target_dir="$${external_dest_dir}/$${repo_name}"; \
+		if [ -n "$$prev_commit" ] && [ -d "$$target_dir" ]; then \
+			local remote_head_line=""; \
+			if remote_head_line="$$(git ls-remote "$$repo_url" HEAD 2>/dev/null)"; then \
+				local remote_commit="$${remote_head_line%%[[:space:]]*}"; \
+				remote_commit="$$(trim_spaces "$$remote_commit")"; \
+				if [ -n "$$remote_commit" ] && [[ "$$remote_commit" == "$$prev_commit" ]]; then \
+					echo_info "External repo '$$repo_name' is already up-to-date at commit '$$prev_commit'. Skip"; \
+					continue; \
+				fi; \
+			fi; \
+		fi; \
 		local clone_dir="$${tmp_dir}/$${repo_name}"; \
 		rm -rf "$$clone_dir"; \
 		echo_info "Cloning external skills repo '$$repo_name' from '$$repo_url'..."; \
@@ -89,6 +108,12 @@ function ai_sync_external_repos() { \
 			echo_error "Failed to get HEAD commit hash for '$$repo_name'"; \
 			return 1; \
 		fi; \
+		commit_hash="$$(trim_spaces "$$commit_hash")"; \
+		if [ -n "$$prev_commit" ] && [[ "$$prev_commit" == "$$commit_hash" ]] && [ -d "$$target_dir" ]; then \
+			echo_info "External repo '$$repo_name' is already at commit '$$commit_hash'. Skip copy"; \
+			rm -rf "$$clone_dir"; \
+			continue; \
+		fi; \
 		local commit_date=""; \
 		if ! commit_date="$$(TZ=UTC0 git -C "$$clone_dir" log -1 --format=%cd --date=format-local:'%Y-%m-%d %H:%M:%S')"; then \
 			echo_error "Failed to get HEAD commit date for '$$repo_name'"; \
@@ -97,14 +122,12 @@ function ai_sync_external_repos() { \
 		local date_sync=""; \
 		date_sync="$$(date -u '+%Y-%m-%d %H:%M:%S')"; \
 		rm -rf "$${clone_dir}/.git"; \
-		local target_dir="$${external_dest_dir}/$${repo_name}"; \
 		echo_info "Replacing '$$target_dir' with cloned content..."; \
 		rm -rf "$$target_dir"; \
 		if ! mv "$$clone_dir" "$$target_dir"; then \
 			echo_error "Failed to move '$$clone_dir' to '$$target_dir'"; \
 			return 1; \
 		fi; \
-		local stat_key_prefix="[\"$$repo_name\"]"; \
 		if ! yaml_set_key_in_file "$$stat_file" "$${stat_key_prefix}.commit" "$$commit_hash"; then \
 			echo_error "Failed to write commit hash for '$$repo_name' to '$$stat_file'"; \
 			return 1; \
@@ -113,7 +136,7 @@ function ai_sync_external_repos() { \
 			echo_error "Failed to write commit date for '$$repo_name' to '$$stat_file'"; \
 			return 1; \
 		fi; \
-		if ! yaml_set_key_in_file "$$stat_file" "$${stat_key_prefix}.sync_date" "$$date_sync"; then \
+		if ! yaml_set_key_in_file "$$stat_file" "$${stat_key_prefix}.date_sync" "$$date_sync"; then \
 			echo_error "Failed to write sync date for '$$repo_name' to '$$stat_file'"; \
 			return 1; \
 		fi; \
