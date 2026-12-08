@@ -90,12 +90,12 @@ function ai_sync_external_repos() { \
 			return 1; \
 		fi; \
 		local commit_date=""; \
-		if ! commit_date="$$(git -C "$$clone_dir" log -1 --format=%cd --date=format:'%Y-%m-%d %H:%M:%S')"; then \
+		if ! commit_date="$$(TZ=UTC0 git -C "$$clone_dir" log -1 --format=%cd --date=format-local:'%Y-%m-%d %H:%M:%S')"; then \
 			echo_error "Failed to get HEAD commit date for '$$repo_name'"; \
 			return 1; \
 		fi; \
 		local date_sync=""; \
-		date_sync="$$(date '+%Y-%m-%d %H:%M:%S')"; \
+		date_sync="$$(date -u '+%Y-%m-%d %H:%M:%S')"; \
 		rm -rf "$${clone_dir}/.git"; \
 		local target_dir="$${external_dest_dir}/$${repo_name}"; \
 		echo_info "Replacing '$$target_dir' with cloned content..."; \
@@ -113,7 +113,7 @@ function ai_sync_external_repos() { \
 			echo_error "Failed to write commit date for '$$repo_name' to '$$stat_file'"; \
 			return 1; \
 		fi; \
-		if ! yaml_set_key_in_file "$$stat_file" "$${stat_key_prefix}.date_sync" "$$date_sync"; then \
+		if ! yaml_set_key_in_file "$$stat_file" "$${stat_key_prefix}.sync_date" "$$date_sync"; then \
 			echo_error "Failed to write sync date for '$$repo_name' to '$$stat_file'"; \
 			return 1; \
 		fi; \
@@ -148,7 +148,7 @@ function ai_sync_external_repos() { \
 			fi; \
 		fi; \
 	done; \
-	if ! YAML_SET_TYPE=raw yaml_set_key_in_file "$$stat_file" "." "sort_keys(..)"; then \
+	if ! YAML_SET_TYPE=raw yaml_set_key_in_file "$$stat_file" "" "sort_keys(.)"; then \
 		echo_error "Failed to sort keys in '$$stat_file'"; \
 		return 1; \
 	fi; \

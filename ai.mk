@@ -415,7 +415,7 @@ function ai_ls_external() { \
 			echo_error "Cannot extract commit_date for '$$repo_key' from '$$stat_file'"; \
 			return 1; \
 		fi; \
-		if ! date_sync="$$(yaml_extract_val_from_file "$$stat_file" "[\"$$repo_key\"].date_sync")"; then \
+		if ! date_sync="$$(yaml_extract_val_from_file "$$stat_file" "[\"$$repo_key\"].sync_date")"; then \
 			echo_error "Cannot extract date_sync for '$$repo_key' from '$$stat_file'"; \
 			return 1; \
 		fi; \
@@ -425,19 +425,19 @@ function ai_ls_external() { \
 		commit_date="$$(trim_spaces "$$commit_date")"; \
 		date_sync="$$(trim_spaces "$$date_sync")"; \
 		printf '%s\n' "$$repo_key"; \
-		printf '   Kind: %s\n' "$$kind"; \
+		printf '  Kind: %s\n\n' "$$kind"; \
 		if [ -n "$$desc" ] && [[ "$$desc" != "null" ]]; then \
 			local d_line=""; \
 			while IFS= read -r d_line || [ -n "$$d_line" ]; do \
 				if [ -n "$$d_line" ]; then \
-					printf '   %s\n' "$$d_line"; \
+					printf '  %s\n' "$$d_line"; \
 				fi; \
 			done <<< "$$desc"; \
 		fi; \
 		printf '\n'; \
 		printf '  Source: %s\n' "$$url"; \
-		printf '  Commit: %s (%s)\n' "$$commit" "$$commit_date"; \
-		printf '  Last sync: %s\n\n' "$$date_sync"; \
+		printf '  Commit: %s (%s UTC)\n' "$$commit" "$$commit_date"; \
+		printf '  Last sync: %s UTC\n\n' "$$date_sync"; \
 	done; \
 	return 0; \
 };
