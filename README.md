@@ -133,6 +133,8 @@ export HELP_LIBRARIES_OUT
 ##@ YOUR PROJECT NAME
 ```
 
+## Usage
+
 This lines enable output help targets of `makefile-agents` first, after it will output targets
 from your `Makefile` for comfortable reading help message.
 
