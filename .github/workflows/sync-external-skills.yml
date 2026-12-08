@@ -2,7 +2,7 @@ name: Upgrade external skills
 
 on:
   schedule:
-    - cron: '58 18 * * *'
+    - cron: '00 19 * * *'
   workflow_dispatch: {}
 
 permissions:
@@ -35,5 +35,5 @@ jobs:
             Changes:
             - Upgrade external skills
           PR_ASSIGNEES: name212
-          FILES_TO_CHECK: ".*\.repos\.stat\.yaml"
+          FILES_TO_CHECK: ".*\\.repos\\.stat\\.yaml"
         run: make common/github/upgrade-with-pr
