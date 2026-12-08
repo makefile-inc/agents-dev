@@ -1,0 +1,39 @@
+name: Upgrade external skills
+
+on:
+  schedule:
+    - cron: '34 1 * * *'
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  upgrade:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          submodules: "recursive"
+
+      - name: Configure git user
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@https://github.com"
+
+      - name: Run upgrade and create/update PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET_NAME: agent-dev/external-skills/sync
+          PR_BRANCH: upgrade-external-skills
+          PR_BASE_BRANCH: ${{ github.ref_name }}
+          PR_TITLE: Upgrade external skills
+          PR_BODY: |
+            Changes:
+            - Upgrade external skills
+          PR_ASSIGNEES: name212
+          FILES_TO_CHECK: ".*\.repos\.stat\.yaml"
+        run: make common/github/upgrade-with-pr
