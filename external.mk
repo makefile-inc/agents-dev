@@ -3,7 +3,7 @@
 
 ##@ AI agents. External skills
 
-.agent-dev/sync/external-skills/run:
+.agent-dev/sync/external-skills/run: install/yq
 	@${INCLUDE_EXTERNAL_SKILLS} \
 	if ! ai_sync_external_repos "$(__EXTERNAL_REPOS_FILE)" "$(__EXTERNAL_REPOS_STAT_FILE)" "$(__EXTERNAL_SKILLS_DIR)" "$(__AI_TMP_DIR)"; then \
 		exit_with_err "Cannot sync external skills repositories"; \
