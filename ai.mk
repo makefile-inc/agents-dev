@@ -1,22 +1,51 @@
 # Copyright 2026
 # license that can be found in the LICENSE file.
 
-__INC_MK_AI_ROOT_DIR_SLASH := $(dir $(realpath $(lastword $(MAKEFILE_LIST))))
-__INC_MK_AI_ROOT_DIR := $(__INC_MK_AI_ROOT_DIR_SLASH:/=)
-
-__AI_SETTINGS_FILE ?= $(CURDIR)/.ai-agents.yaml
-__AGENTS_BASES_FILE ?= $(__INC_MK_AI_ROOT_DIR)/.agents-bases.yaml
-
-__DEV_CONTAINER_DIR ?= $(CURDIR)/.devcontainer
-__AGENTS_DIR ?= $(CURDIR)/.agents
-__SKILLS_DEST_DIR ?= $(__AGENTS_DIR)/skills
-__SKILLS_SRC_DIR ?= $(__INC_MK_AI_ROOT_DIR)/skills
-__DEV_CONTAINERS_ROOT_DIR ?= $(__INC_MK_AI_ROOT_DIR)/dev-containers
-__FINAL_IMAGES_DIR ?= $(__DEV_CONTAINERS_ROOT_DIR)/final
-__DEV_CONTAINERS_ENVS_EXAMPLE_FILE ?= $(__DEV_CONTAINERS_ROOT_DIR)/example.env
-
-__AI_FORBIDDEN_BASE_SUITS ?= external
-
+# INCLUDE_AGENTS - add next sh functions:
+#   ai_settings_extract_suit_name - extract base suit name from AI settings YAML file
+#     Validates the settings file and extracts the `suit` key value.
+#     Prints trimmed suit name to stdout (empty string if `suit` is null or empty).
+#     Diagnostics are written to stderr.
+#     Function returns 0 on success, 1 on error.
+#     Arguments:
+#       $1 - path to AI settings YAML file
+#            Required.
+#   ai_validate_base_skill_name - validate base skill suit name
+#     Ensures the base skill suit name is non-empty, contains no '/', and is not in the forbidden list.
+#     Diagnostics are written to stderr.
+#     Function returns 0 on success, 1 on error.
+#     Arguments:
+#       $1 - base skill suit name
+#            Required.
+#   ai_validate_custom_skill_path - validate custom skill relative path
+#     Ensures the custom skill path is non-empty, relative (no leading '/'), and contains no '..'.
+#     Diagnostics are written to stderr.
+#     Function returns 0 on success, 1 on error.
+#     Arguments:
+#       $1 - relative path to custom skill or skill suit
+#            Required.
+#   ai_sync_dev_container - sync devcontainer.json and .env into project
+#     Copies devcontainer.json for the specified dev container, updates its `image` field with the target tag, and initializes `.env` from example if missing.
+#     Skips execution with a warning if dev container name is empty or null.
+#     Diagnostics are written to stderr.
+#     Function returns 0 on success, 1 on error.
+#     Arguments:
+#       $1 - dev container name
+#            Required.
+#       $2 - base suit name (used for warning logs)
+#            Optional.
+#   ai_sync_skills - sync AI skills from source suits/paths into destination directory
+#     Copies resolved skill directories (dereferencing symlinks within source root) into destination and removes obsolete managed skills while preserving unmanaged local skills.
+#     WARNING! First argument must be the name of an indexed Bash array (passed by nameref); do not call inside a subshell if expecting parent scope side effects.
+#     Diagnostics are written to stderr.
+#     Function returns 0 on success, 1 on error.
+#     Arguments:
+#       $1 - name of Bash array variable containing skill suit names or relative paths
+#            Required.
+#       $2 - path to source skills root directory
+#            Required.
+#       $3 - path to destination skills directory
+#            Required.
 define INCLUDE_AGENTS
 ${INCLUDE_ECHO} \
 ${INCLUDE_YAML_UTILS} \
@@ -273,6 +302,144 @@ function ai_sync_skills() { \
 	done; \
 	echo_info "Skills synced!"; \
 	return 0; \
+}; \
+function ai_ls_suits() { \
+	local skills_src_dir="$$1"; \
+	if [ -z "$$skills_src_dir" ] || [ ! -d "$$skills_src_dir" ]; then \
+		echo_error "Skills source directory '$$skills_src_dir' not found"; \
+		return 1; \
+	fi; \
+	printf 'Base agents skills suits to include to your own repo with .ai-agents.yaml["suit"]\n\n'; \
+	local -a forbidden_arr=(); \
+	local f_item=""; \
+	for f_item in $(__AI_FORBIDDEN_BASE_SUITS); do \
+		forbidden_arr+=("$$f_item"); \
+	done; \
+	local found_any="0"; \
+	local suit_path=""; \
+	for suit_path in "$${skills_src_dir}"/*; do \
+		if [ ! -d "$$suit_path" ]; then \
+			continue; \
+		fi; \
+		local suit_name=""; \
+		suit_name="$$(basename "$$suit_path")"; \
+		local is_forbidden="0"; \
+		for f_item in "$${forbidden_arr[@]}"; do \
+			if [[ "$$suit_name" == "$$f_item" ]]; then \
+				is_forbidden="1"; \
+				break; \
+			fi; \
+		done; \
+		if [[ "$$is_forbidden" == "1" ]]; then \
+			continue; \
+		fi; \
+		found_any="1"; \
+		printf '%s\n' "$$suit_name"; \
+		local readme_file=""; \
+		if [ -f "$${suit_path}/README" ]; then \
+			readme_file="$${suit_path}/README"; \
+		elif [ -f "$${suit_path}/README.md" ]; then \
+			readme_file="$${suit_path}/README.md"; \
+		fi; \
+		if [ -n "$$readme_file" ] && [ -s "$$readme_file" ]; then \
+			local r_line=""; \
+			while IFS= read -r r_line || [ -n "$$r_line" ]; do \
+				printf '  %s\n' "$$r_line"; \
+			done < "$$readme_file"; \
+		else \
+			printf '  (no README description)\n'; \
+		fi; \
+		printf '\n'; \
+	done; \
+	if [[ "$$found_any" == "0" ]]; then \
+		echo_warn "No base skill suits found in '$$skills_src_dir'"; \
+	fi; \
+	return 0; \
+}; \
+function ai_ls_external() { \
+	local repos_file="$$1"; \
+	local stat_file="$$2"; \
+	if [ -z "$$repos_file" ] || [ ! -f "$$repos_file" ]; then \
+		echo_error "External repos config file '$$repos_file' not found"; \
+		return 1; \
+	fi; \
+	if ! yaml_check_valid_file "$$repos_file"; then \
+		echo_error "External repos config file '$$repos_file' is invalid yaml"; \
+		return 1; \
+	fi; \
+	if [ -z "$$stat_file" ] || [ ! -f "$$stat_file" ]; then \
+		echo_warn "External repos stat file '$$stat_file' not found. Nothing synced yet"; \
+		return 0; \
+	fi; \
+	if ! yaml_check_valid_file "$$stat_file" "true"; then \
+		echo_error "External repos stat file '$$stat_file' is invalid yaml"; \
+		return 1; \
+	fi; \
+	printf 'External agents skills to include to your own repo with .ai-agents.yaml["custom_skills"]\n\n'; \
+	if [ ! -s "$$stat_file" ]; then \
+		echo_warn "External repos stat file '$$stat_file' is empty"; \
+		return 0; \
+	fi; \
+	local -A stat_keys_map=(); \
+	if ! CAN_EMPTY_YAML_FILE=true yaml_extract_key_val_from_file "$$stat_file" "stat_keys_map"; then \
+		echo_error "Cannot extract keys from '$$stat_file'"; \
+		return 1; \
+	fi; \
+	if [[ "$${#stat_keys_map[@]}" == 0 ]]; then \
+		echo_warn "No synced external repositories found in '$$stat_file'"; \
+		return 0; \
+	fi; \
+	local -a sorted_keys=(); \
+	local k_item=""; \
+	while IFS= read -r k_item; do \
+		if [ -n "$$k_item" ]; then \
+			sorted_keys+=("$$k_item"); \
+		fi; \
+	done < <(printf '%s\n' "$${!stat_keys_map[@]}" | LC_ALL=C sort); \
+	local repo_key=""; \
+	for repo_key in "$${sorted_keys[@]}"; do \
+		local kind=""; \
+		local desc=""; \
+		local url=""; \
+		local commit=""; \
+		local commit_date=""; \
+		local date_sync=""; \
+		kind="$$(yaml_extract_val_from_file "$$repos_file" "[\"$$repo_key\"].kind" 2>/dev/null || true)"; \
+		desc="$$(yaml_extract_val_from_file "$$repos_file" "[\"$$repo_key\"].descriptions" 2>/dev/null || true)"; \
+		url="$$(yaml_extract_val_from_file "$$repos_file" "[\"$$repo_key\"].url" 2>/dev/null || true)"; \
+		if ! commit="$$(yaml_extract_val_from_file "$$stat_file" "[\"$$repo_key\"].commit")"; then \
+			echo_error "Cannot extract commit for '$$repo_key' from '$$stat_file'"; \
+			return 1; \
+		fi; \
+		if ! commit_date="$$(yaml_extract_val_from_file "$$stat_file" "[\"$$repo_key\"].commit_date")"; then \
+			echo_error "Cannot extract commit_date for '$$repo_key' from '$$stat_file'"; \
+			return 1; \
+		fi; \
+		if ! date_sync="$$(yaml_extract_val_from_file "$$stat_file" "[\"$$repo_key\"].date_sync")"; then \
+			echo_error "Cannot extract date_sync for '$$repo_key' from '$$stat_file'"; \
+			return 1; \
+		fi; \
+		kind="$$(trim_spaces "$${kind:-unknown}")"; \
+		url="$$(trim_spaces "$${url:-unknown}")"; \
+		commit="$$(trim_spaces "$$commit")"; \
+		commit_date="$$(trim_spaces "$$commit_date")"; \
+		date_sync="$$(trim_spaces "$$date_sync")"; \
+		printf '%s\n' "$$repo_key"; \
+		printf '   Kind: %s\n' "$$kind"; \
+		if [ -n "$$desc" ] && [[ "$$desc" != "null" ]]; then \
+			local d_line=""; \
+			while IFS= read -r d_line || [ -n "$$d_line" ]; do \
+				if [ -n "$$d_line" ]; then \
+					printf '   %s\n' "$$d_line"; \
+				fi; \
+			done <<< "$$desc"; \
+		fi; \
+		printf '\n'; \
+		printf '  Source: %s\n' "$$url"; \
+		printf '  Commit: %s (%s)\n' "$$commit" "$$commit_date"; \
+		printf '  Last sync: %s\n\n' "$$date_sync"; \
+	done; \
+	return 0; \
 };
 endef
 
@@ -364,4 +531,18 @@ ai/sync: ai/sync/dev-container ai/sync/skills ## Init/sync agents skills and dev
 	@${INCLUDE_AGENTS} \
 	__print_ai_sync_success "dev container and skills"
 
-.PHONY: ai/sync/dev-container ai/cleanup/dev-container ai/sync/skills ai/cleanup/skills ai/sync
+ai/ls/suits: ## List available base AI skills suits
+	@${INCLUDE_AGENTS} \
+	if ! ai_ls_suits "$(__SKILLS_SRC_DIR)"; then \
+		exit_with_err "Cannot list base AI skills suits"; \
+	fi
+
+ai/ls/external: ## List available external AI skills repositories
+	@${INCLUDE_AGENTS} \
+	if ! ai_ls_external "$(__EXTERNAL_REPOS_FILE)" "$(__EXTERNAL_REPOS_STAT_FILE)"; then \
+		exit_with_err "Cannot list external AI skills repositories"; \
+	fi
+
+ai/ls: ai/ls/suits ai/ls/external ## List all available base suits and external AI skills repositories
+
+.PHONY: ai/sync/dev-container ai/cleanup/dev-container ai/sync/skills ai/cleanup/skills ai/sync ai/ls/suits ai/ls/external ai/ls

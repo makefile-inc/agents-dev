@@ -1,0 +1,11 @@
+Skills for develop Makefiles:
+- makefile-code-docs - generate header with descriptions of functions in define
+- makefile-defines - validate makefile defines functions to run with bash
+- makefile-targets - validate and document for output help defines
+
+Uses as part of agents suits makefile.inc
+For include to project, add .ai-agents.yaml in root of repo and set setting:
+suit: "makefile.inc"
+
+If you need use this suit standalone, add .ai-agents.yaml in root of repo and set setting:
+suit: "makefile"

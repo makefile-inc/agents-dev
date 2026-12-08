@@ -1,0 +1,33 @@
+# General
+skills_docs:
+  kind: general
+  url: internal
+  descriptions: Contains documentation about development skills.
+
+anthropic:
+  kind: general
+  url: https://github.com/anthropics/skills.git
+  descriptions: Contains Anthropic's implementation of skills for Claude.
+
+superpowers:
+  kind: general
+  url: https://github.com/obra/superpowers.git
+  descriptions: |
+    Superpowers is a complete software development methodology for your coding agents, 
+    built on top of a set of composable skills and some initial instructions that make sure your agent uses them.
+
+mattpocock:
+  kind: general
+  url: https://github.com/mattpocock/skills.git
+  descriptions: "@mattpocock skills."
+
+dev_trailofbits:
+  kind: general
+  url: https://github.com/trailofbits/skills.git
+  descriptions: Trail of Bits skills and plugins for AI-assisted security analysis, testing, and development.
+
+# cloud
+terraform:
+  kind: cloud
+  url: https://github.com/hashicorp/agent-skills.git
+  descriptions: Terraform skills from hashicorp.
