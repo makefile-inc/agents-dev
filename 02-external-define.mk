@@ -1,6 +1,23 @@
 # Copyright 2026
 # license that can be found in the LICENSE file.
 
+# INCLUDE_EXTERNAL_SKILLS - add next sh functions:
+#   ai_sync_external_repos - synchronize external AI skills repositories from YAML config
+#     Validates the repos config and state files, 
+#     checks remote HEAD commits via git ls-remote, clones updated repositories, 
+#     replaces destination directories, updates state metadata (commit, commit_date, sync_date in UTC), 
+#     and removes obsolete repositories and state entries.
+#     Diagnostics are written to stderr.
+#     Function returns 0 on success, 1 on error.
+#     Arguments:
+#       $1 - path to external repositories YAML configuration file
+#            Required.
+#       $2 - path to external repositories sync state YAML file
+#            Required.
+#       $3 - destination directory path for cloned external skill repositories
+#            Required.
+#       $4 - temporary directory path used during repository cloning
+#            Required.
 define INCLUDE_EXTERNAL_SKILLS
 ${INCLUDE_YAML_UTILS} \
 function ai_sync_external_repos() { \
