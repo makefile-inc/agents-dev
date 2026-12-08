@@ -2,7 +2,7 @@ name: Upgrade external skills
 
 on:
   schedule:
-    - cron: '00 19 * * *'
+    - cron: '33 12 * * *'
   workflow_dispatch: {}
 
 permissions:
