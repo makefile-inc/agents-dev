@@ -444,12 +444,38 @@ function ai_ls_external() { \
 };
 endef
 
+##@ AI agents. Module upgrade
+
+ai/module/upgrade: export SUBMODULE_DIR = makefile-agents
+ai/module/upgrade: ## Upgrade agents-dev module to latest tag in your project
+	@##~ SUBMODULE_DIR=PATH           - submodule dir path. Should relative without parents (..)
+	@##~                                Optional. By default, makefile-agents
+	@##~ AGENTS_IS_NO_SUBMODULE=true  - because ai/module/upgrade runs on all sync targets
+	@##~                                if you include agents-dev repo as no git submodule
+	@##~                                sync targets will fail.
+	@##~                                If you add agents-dev with no git submodule,
+	@##~                                Add export AGENTS_IS_NO_SUBMODULE=true on top you Makefile
+	@##~                                to skip git submodule upgrade.
+	@##~                                Optional.
+	@${INCLUDE_ECHO} \
+	if [ -n "$${AGENTS_IS_NO_SUBMODULE:-}" ]; then \
+		echo_warn "AGENTS_IS_NO_SUBMODULE passed. Skip"; \
+		exit 0; \
+	fi; \
+	if [ "$(CURDIR)" == "$(__INC_MK_AI_ROOT_DIR)" ]; then \
+		echo_warn "ai/module/upgrade runs in agents dev repo. Skip"; \
+		exit 0; \
+	fi; \
+	$(MAKE) common/git/submodule/upgrade/latest
+
+
 ##@ AI agents. Dev container
 
 .devcontainer:
 	@mkdir -p "$(__DEV_CONTAINER_DIR)"
 
-ai/sync/dev-container: .devcontainer ## Init/sync agents dev container in project
+ai/sync/dev-container: export GITIGNORES_WITH_REQUIRED_RULES = $(__INC_MK_AI_ROOT_DIR)/.gitignore
+ai/sync/dev-container: ai/module/upgrade common/git/check/gitignore .devcontainer ## Init/sync agents dev container in project
 	@##~ $(CURDIR)/.ai-agents.yaml - this file should prepared
 	@${INCLUDE_AGENTS} \
 	sett_file="$(__AI_SETTINGS_FILE)"; \
@@ -482,7 +508,8 @@ ai/cleanup/dev-container: ## Remove dev container settings from project
 .agents/skills:
 	@mkdir -p "$(__SKILLS_DEST_DIR)"
 
-ai/sync/skills: .agents/skills ## Init/sync agents skills in project
+ai/sync/skills: export GITIGNORES_WITH_REQUIRED_RULES = $(__INC_MK_AI_ROOT_DIR)/.gitignore
+ai/sync/skills: ai/module/upgrade common/git/check/gitignore .agents/skills ## Init/sync agents skills in project
 	@##~ $(CURDIR)/.ai-agents.yaml - this file should prepared
 	@${INCLUDE_AGENTS} \
 	sett_file="$(__AI_SETTINGS_FILE)"; \
@@ -546,4 +573,4 @@ ai/ls/external: ## List available external AI skills repositories
 
 ai/ls: ai/ls/suits ai/ls/external ## List all available base suits and external AI skills repositories
 
-.PHONY: ai/sync/dev-container ai/cleanup/dev-container ai/sync/skills ai/cleanup/skills ai/sync ai/ls/suits ai/ls/external ai/ls
+.PHONY: ai/sync/dev-container ai/cleanup/dev-container ai/sync/skills ai/cleanup/skills ai/sync ai/ls/suits ai/ls/external ai/ls ai/module/upgrade
