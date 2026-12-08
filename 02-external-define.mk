@@ -69,7 +69,7 @@ function ai_sync_external_repos() { \
 			echo_info "Empty repository URL for '$$repo_name'"; \
 			return 1; \
 		fi; \
-		if [[ "$$repo_url" == "internal" ]]; \
+		if [[ "$$repo_url" == "internal" ]]; then \
 			echo_info "Skip internal repo '$$repo_name'"; \
 			continue; \
 		fi; \
