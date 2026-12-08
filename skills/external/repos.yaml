@@ -31,3 +31,10 @@ terraform:
   kind: cloud
   url: https://github.com/hashicorp/agent-skills.git
   descriptions: Terraform skills from hashicorp.
+
+
+# test
+test: 
+  kind: test
+  url: https://github.com/name212/gh-agents-test.git
+  description: repo for test gh action 
