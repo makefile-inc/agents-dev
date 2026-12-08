@@ -425,7 +425,8 @@ function ai_ls_external() { \
 		commit_date="$$(trim_spaces "$$commit_date")"; \
 		date_sync="$$(trim_spaces "$$date_sync")"; \
 		printf '%s\n' "$$repo_key"; \
-		printf '  Kind: %s\n\n' "$$kind"; \
+		printf '  Kind: %s\n' "$$kind"; \
+		printf '  custom_skills path: external/%s/sub-path-to-dir-with-SKILL.md\n\n' "$$repo_key"; \
 		if [ -n "$$desc" ] && [[ "$$desc" != "null" ]]; then \
 			local d_line=""; \
 			while IFS= read -r d_line || [ -n "$$d_line" ]; do \
