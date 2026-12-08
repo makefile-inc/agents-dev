@@ -13,6 +13,57 @@ __BASE_IMAGES_TAGS_FILE = $(__BASE_IMAGES_DIR)/$(__BASE_IMAGES_TAGS_BASENAME)
 
 __BASE_IMAGES_BASE_IMAGE_BASENAME = .base_image_name
 
+# INCLUDE_BUILD_BASE - add next sh functions:
+#   get_dir_path_from_dockerfile - resolve real directory path containing Dockerfile
+#     Prints resolved directory path to stdout.
+#     Diagnostics are written to stderr.
+#     Function returns 0 on success, 1 on error.
+#     Arguments:
+#       $1 - path to Dockerfile
+#            Required.
+#   get_dir_name_from_dockerfile - extract directory name containing Dockerfile
+#     Prints base directory name to stdout.
+#     Diagnostics are written to stderr.
+#     Function returns 0 on success, 1 on error.
+#     Arguments:
+#       $1 - path to Dockerfile
+#            Required.
+#   get_tag_for_dockerfile - compute slugified Docker image tag from directory structure and VERSION file
+#     Reads VERSION file from Dockerfile directory and prints full image tag to stdout.
+#     Diagnostics are written to stderr.
+#     Function returns 0 on success, 1 on error.
+#     Arguments:
+#       $1 - path to Dockerfile
+#            Required.
+#   get_build_args_for_dockerfile - load Docker build arguments from build-args.yaml into associative array
+#     WARNING! Second argument must be the name of an associative Bash array (passed by nameref); 
+#     do not call inside a subshell if expecting parent scope side effects.
+#     Diagnostics are written to stderr.
+#     Function returns 0 on success, 1 on error.
+#     Arguments:
+#       $1 - path to Dockerfile
+#            Required.
+#       $2 - name of destination associative array (declare -A) variable
+#            Required.
+#   build_dev_image - build (and optionally push) dev-container image and record result tag
+#     Copies helper scripts into build context, resolves build args and optional BASE_IMAGE tag, 
+#     builds image via docker_build, and writes tag to tags.yaml when WRITE_TAGS is set.
+#     Diagnostics are written to stderr.
+#     Function returns 0 on success, 254 if directory does not exist, 1 on error.
+#     Arguments:
+#       $1 - path to image directory
+#            Required.
+#       $2 - image type label (e.g. "base" or "final")
+#            Required.
+#       $3 - base image key name from base tags.yaml
+#            Optional.
+#   get_base_image_for_final_image - read base image name from .base_image_name file
+#     Prints trimmed base image name to stdout (empty string if file is missing or empty).
+#     Diagnostics are written to stderr.
+#     Function returns 0 on success, 1 on error.
+#     Arguments:
+#       $1 - path to final image directory
+#            Required.
 define INCLUDE_BUILD_BASE
 ${INCLUDE_FS_CONSUME} \
 ${INCLUDE_SPLIT} \
@@ -191,7 +242,9 @@ function get_base_image_for_final_image() { \
 };
 endef
 
-agent-dev/dev-containers/base/build: install/yq
+##@ Dev containers. Build & Deploy
+
+agent-dev/dev-containers/base/build: install/yq ## Build base images for final dev container images
 	@${INCLUDE_BUILD_BASE} \
 	function __build_bases() { \
 		build_dev_image "$$1" "base"; \
@@ -201,7 +254,7 @@ agent-dev/dev-containers/base/build: install/yq
 		exit_with_err "Build base images failed"; \
 	fi
 
-agent-dev/dev-containers/final/build: install/yq
+agent-dev/dev-containers/final/build: install/yq ## Build final dev container images
 	@${INCLUDE_BUILD_BASE} \
 	function __build_finals() { \
 		local name="$$1"; \
@@ -221,6 +274,6 @@ agent-dev/dev-containers/final/build: install/yq
 
 agent-dev/dev-containers/deploy: export DOCKER_IMAGE_BUILD_AND_PUSH = true
 agent-dev/dev-containers/deploy: export export WRITE_TAGS = true
-agent-dev/dev-containers/deploy: agent-dev/dev-containers/base/build agent-dev/dev-containers/final/build
+agent-dev/dev-containers/deploy: agent-dev/dev-containers/base/build agent-dev/dev-containers/final/build ## Build base and final images dev container and push
 
 .PHONY: agent-dev/dev-containers/base/build agent-dev/dev-containers/final/build agent-dev/dev-containers/deploy

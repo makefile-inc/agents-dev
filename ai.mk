@@ -454,7 +454,7 @@ ai/module/upgrade: ## Upgrade agents-dev module to latest tag in your project
 	@##~                                if you include agents-dev repo as no git submodule
 	@##~                                sync targets will fail.
 	@##~                                If you add agents-dev with no git submodule,
-	@##~                                Add export AGENTS_IS_NO_SUBMODULE=true on top you Makefile
+	@##~                                Add 'export AGENTS_IS_NO_SUBMODULE=true' on top you Makefile
 	@##~                                to skip git submodule upgrade.
 	@##~                                Optional.
 	@${INCLUDE_ECHO} \
