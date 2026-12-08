@@ -133,12 +133,12 @@ export HELP_LIBRARIES_OUT
 ##@ YOUR PROJECT NAME
 ```
 
-## Usage
-
 This lines enable output help targets of `makefile-agents` first, after it will output targets
 from your `Makefile` for comfortable reading help message.
 
 See more section [Customize output help in our project](https://github.com/makefile-inc/common#customize-output-help-in-our-project) for more information.
+
+## Usage
 
 ## Pre-definitions
 
