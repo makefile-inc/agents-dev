@@ -140,6 +140,76 @@ See more section [Customize output help in our project](https://github.com/makef
 
 ## Usage
 
+The main goal of this module is to give you a pre-configured **dev container** for safely running AI agents inside an isolated container, along with ready-to-use **skills suits** and curated **external skills** that you can plug into any repository with minimal configuration and keep up-to-date with a single command.
+
+### Step 1. Create `.ai-agents.yaml`
+
+Create `.ai-agents.yaml` in the root of your repository:
+
+```yaml
+suit: go-dev
+custom_skills:
+  - external/anthropic/skills/pdf
+  - external/superpowers/skills/brainstorming
+```
+
+### Step 2. Choose a base `suit`
+
+Base suits are predefined skill bundles maintained in this repository. A suit can include a set of skills and optionally bind a pre-built dev container image.
+
+- List available base suits:
+   ```bash
+   make ai/ls/suits
+   ```
+- Set the chosen suit name in `.ai-agents.yaml` under the `suit` key (leave empty or omit if you do not need a base suit or dev container).
+
+### Step 3. Add external skills (`custom_skills`)
+
+We curate and regularly update useful skills from external repositories (`skills/external`).
+
+- List available external repositories and their `custom_skills` path templates:
+   ```bash
+   make ai/ls/external
+   ```
+- Add relative paths to specific skills (or whole skill directories containing `SKILL.md`) into `.ai-agents.yaml` under `custom_skills`.
+
+### Step 4. Sync dev container and skills
+
+Run sync in your repository root:
+
+```bash
+make ai/sync
+```
+
+*(You can also sync separately with `make ai/sync/dev-container` or `make ai/sync/skills`.)*
+
+What happens during `sync`:
+- **Submodule self-upgrade:** automatically upgrades the `agents-dev` submodule to the latest tag (unless `AGENTS_IS_NO_SUBMODULE=true` is exported).
+- **`.gitignore` safety check:** verifies that your root `.gitignore` contains all rules from `agents-dev/.gitignore`. This is critical to prevent accidentally committing local agent state, `.devcontainer/.env` secrets, or synced files into git.
+- **Skills installation:** resolves and copies selected suit skills and `custom_skills` into `.agents/skills/`, removing obsolete managed skills that are no longer listed in `.ai-agents.yaml`.
+- **Dev container setup:** copies `devcontainer.json` into `.devcontainer/devcontainer.json` with the pinned final image tag and creates `.devcontainer/.env` from `dev-containers/example.env` if it does not exist yet.
+
+### Step 5. Add your own local project skills (optional)
+
+You can safely create and keep custom project-specific skills directly inside `.agents/skills/<your-skill-name>/SKILL.md`.
+
+During `make ai/sync/skills`, only obsolete skills that belong to `agents-dev` are cleaned up — your own local skills inside `.agents/skills/` remain untouched.
+
+If you need guidelines or best practices on writing `SKILL.md` files, refer to `<agents-dev-dir>/skills/external/skills_docs` (e.g., `makefile-agents/skills/external/skills_docs`).
+
+### Step 6. Configure `.env` and run the dev container (VS Code example)
+
+Our final dev container images are built and maintained by us and already include **Cline** and all required development tools out of the box.
+
+- Open `.devcontainer/.env` and fill in your API keys and configuration variables according to the inline comments.
+   - If `.devcontainer/.env` was accidentally deleted, you can restore it by running `make ai/sync/dev-container` or inspect the reference comments in `<agents-dev-dir>/dev-containers/example.env`.
+- Open your repository in **VS Code** with the **Dev Containers** extension installed:
+   - Press `Ctrl+Shift+P` (or `Cmd+Shift+P` on macOS).
+   - Run **Dev Containers: Reopen in Container**.
+   - VS Code will pull the pre-built image, mount `.devcontainer/.env`, and automatically configure Cline on container startup.
+
+
+
 ## Pre-definitions
 
 Includes contain some variables and make definitions.
@@ -327,14 +397,129 @@ Prepare and sync skills for repo.
 
 ## Development
 
+This section describes how to maintain and extend the `agents-dev` repository itself.
+
 ### Dev container images
+
+The goal of `dev-containers/` is to build and publish all dev container images ourselves with a complete, ready-to-use toolset so end users can start working in "one click" without relying on third-party base images.
+
+Directory structure:
+```text
+dev-containers/
+├── example.env                 # Reference .env template copied to projects on sync
+├── .scripts/                   # Shared setup scripts copied into build context before build
+│   └── pre-start.sh            # Initializes Cline settings inside the container
+├── base/                       # Base OS/runtime images
+│   ├── tags.yaml               # Auto-updated map of built base image tags
+│   └── <base-name>/
+│       ├── Dockerfile
+│       ├── VERSION             # Required image version (e.g., 0.1.0)
+│       └── build-args.yaml     # Optional build arguments
+└── final/                      # Final project-ready images built on top of base images
+    ├── tags.yaml               # Auto-updated map of built final image tags
+    └── <final-name>/
+        ├── Dockerfile
+        ├── VERSION             # Required image version (e.g., 0.1.0)
+        ├── .base_image_name    # Name of the base image directory from base/
+        ├── build-args.yaml     # Optional build arguments
+        └── settings/
+            └── devcontainer.json
+```
 
 #### Base
 
+We intentionally build our own base images so builds are reproducible and do not depend on external mutable tags.
+
+Requirements for every image under `dev-containers/base/<name>/`:
+- **`VERSION` file is required:** must contain a semantic version (e.g., `0.1.0`). Always increment `VERSION` when modifying the `Dockerfile` or scripts.
+- **Cline must be installed:** every base image must pre-install **Cline** so downstream final images inherit a working agent runtime.
+
 #### Final
+
+Final images extend base images with language toolchains, linters, CLIs, and project utilities.
+
+Requirements for every image under `dev-containers/final/<name>/`:
+- **`.base_image_name` file:** must contain the directory name of the parent image from `dev-containers/base/` (passed as `BASE_IMAGE` build arg during build).
+- **`VERSION` file is required:** always increment `VERSION` on any change.
+- **Shared `.scripts/` directory:** before `docker build`, the entire `dev-containers/.scripts/` directory is copied into the image build context so `Dockerfile` can copy and use scripts from `.scripts/` (such as `pre-start.sh`).
+- **`settings/devcontainer.json`:** must be placed inside `<final-name>/settings/devcontainer.json`. The `image` field is populated automatically from `dev-containers/final/tags.yaml` when a user runs `make ai/sync/dev-container`.
+- **Mandatory `devcontainer.json` settings:**
+  - `postCreateCommand` **must** invoke `pre-start.sh` (e.g., `"postCreateCommand": "/usr/local/bin/pre-start.sh"`), otherwise Cline configuration will not be initialized.
+  - `runArgs` **must** include `"--env-file", ".devcontainer/.env"` so environment variables and API secrets are passed into the container.
+
+#### Build & Deploy targets
+
+- `agent-dev/dev-containers/base/build` - build all base images from `dev-containers/base/`.
+- `agent-dev/dev-containers/final/build` - build all final images from `dev-containers/final/` using tags from `dev-containers/base/tags.yaml`.
+- `agent-dev/dev-containers/deploy` - build and push all base and final images to the registry and update `tags.yaml` files.
 
 ### Skills
 
-### Add suits
+#### Add suits
 
-### Add and sync external
+Base suits live as directories under `skills/<suit-name>/` (each containing a `README.md` description and skill subdirectories with `SKILL.md`) and are registered in `.agents-bases.yaml`:
+
+```yaml
+go-dev:
+  dev_container: go-dev
+  skills:
+    - common-suit
+    - go-suit
+```
+
+Checklist for adding a new suit:
+- **Register in `.agents-bases.yaml`:** add the suit key with its `skills` list and optional `dev_container` name.
+- **Prepare final dev container image:** if the suit requires a dedicated environment, add it under `dev-containers/final/<dev_container>/` and deploy it.
+- **Compose suits:** a suit in `.agents-bases.yaml` can reference multiple skill directories from `skills/` to form a composite bundle.
+- **Use symlinks to `external/` skills:** inside `skills/<suit-name>/`, you can create relative symlinks pointing to skills in `skills/external/<repo>/...` so external skills are included automatically without duplicating files.
+
+#### Add and sync external
+
+We do **not** store external skill repositories as git submodules:
+- Submodules add heavy `.git` metadata and complicate cloning/updating for end users who include `agents-dev` itself as a submodule.
+- Instead, external repositories are declared in `skills/external/repos.yaml`, cloned shallowly (`--depth 1`) with `.git` stripped, and tracked via `skills/external/.repos.stat.yaml` (`commit`, `commit_date`, and `sync_date` in UTC).
+- A scheduled GitHub Actions workflow runs `agent-dev/external-skills/sync` via `common/github/upgrade-with-pr`, automatically checking remote `HEAD` hashes (`git ls-remote`), updating changed repositories, and opening/commenting on a pull request.
+
+##### External sync definitions (`02-external-define.mk`)
+
+- `INCLUDE_EXTERNAL_SKILLS` - add next sh functions:
+  - `ai_sync_external_repos` - synchronize external AI skills repositories from YAML config.
+
+    Validates the repositories config and state YAML files, checks remote `HEAD` commits via `git ls-remote` to skip unchanged repositories, clones updated repositories, replaces destination directories, updates state metadata (`commit`, `commit_date`, `sync_date` in UTC), and removes obsolete directories and state entries.
+
+    Diagnostics are written to stderr.
+
+    Returns `0` on success, `1` on error.
+
+    Arguments:
+    - `$1` - path to external repositories YAML configuration file.
+
+      Required.
+    - `$2` - path to external repositories sync state YAML file.
+
+      Required.
+    - `$3` - destination directory path for cloned external skill repositories.
+
+      Required.
+    - `$4` - temporary directory path used during repository cloning.
+
+      Required.
+
+    Example:
+    ```Makefile
+    include *.mk
+
+    _test/sync-external:
+    	@\${INCLUDE_EXTERNAL_SKILLS} \
+    	ai_sync_external_repos "./skills/external/repos.yaml" "./skills/external/.repos.stat.yaml" "./skills/external" "./.tmp-ai-sync"
+    ```
+
+##### External sync targets (`external.mk`)
+
+- `agent-dev/external-skills/sync` - clone and update external skills repositories into `skills/external` based on `skills/external/repos.yaml`, update `skills/external/.repos.stat.yaml`, and clean up the temporary directory afterwards.
+
+  Params:
+  - `$(__EXTERNAL_REPOS_FILE)` - YAML config with external repositories metadata (by default `skills/external/repos.yaml`).
+
+- `agent-dev/cleanup/tmp` - remove temporary AI sync directory (`.tmp-ai-sync`).
+
