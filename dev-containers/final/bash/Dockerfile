@@ -12,7 +12,7 @@ RUN apt-get update && export DEBIAN_FRONTEND=noninteractive \
     && apt-get clean && rm -rf /var/lib/apt/lists/*
 
 RUN apt-get update && export DEBIAN_FRONTEND=noninteractive \
-    && apt-get install -y shellcheck shfmt bats
+    && apt-get install -y shellcheck shfmt bats make
 
 RUN mkdir -p /home/$USERNAME/.vscode-server/bin \
     && chown -R $USER_UID:$USER_GID /home/$USERNAME

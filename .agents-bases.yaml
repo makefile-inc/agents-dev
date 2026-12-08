@@ -1,0 +1,10 @@
+makefile:
+  dev_container: "bash"
+  skills:
+  - "makefile"
+
+makefile.inc:
+  dev_container: "bash"
+  skills:
+  - "makefile"
+  - "makefile.inc"

@@ -1,0 +1,10 @@
+Skills for develop in repositories organization https://github.com/makefile-inc:
+- makefile-inc-pr-writer - write pull request descriptions for repositories
+- makefile-inc-readme-docs - validate makefile defines functions to run with bash
+- makefile-targets - validate and document for output help defines
+
+Uses as part of agents suits makefile.inc
+For include to project, add .ai-agents.yaml in root of repo and set setting:
+suit: "makefile.inc"
+
+Some prompts described in $(AGENTS_DEV_DIR)/skills/makefile.inc/PROMPTS.md
