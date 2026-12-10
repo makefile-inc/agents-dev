@@ -503,7 +503,7 @@ ai/module/upgrade: ## Upgrade agents-dev module to latest tag in your project
 	@mkdir -p "$(__DEV_CONTAINER_DIR)"
 
 ai/sync/dev-container: export GITIGNORES_WITH_REQUIRED_RULES = $(__INC_MK_AI_ROOT_DIR)/.gitignore
-ai/sync/dev-container: ai/module/upgrade common/git/check/gitignore .devcontainer ## Init/sync agents dev container in project
+ai/sync/dev-container: install/yq ai/module/upgrade common/git/check/gitignore .devcontainer ## Init/sync agents dev container in project
 	@##~ $(CURDIR)/.ai-agents.yaml - this file should prepared
 	@${INCLUDE_AGENTS} \
 	sett_file="$(__AI_SETTINGS_FILE)"; \
@@ -537,7 +537,7 @@ ai/cleanup/dev-container: ## Remove dev container settings from project
 	@mkdir -p "$(__SKILLS_DEST_DIR)"
 
 ai/sync/skills: export GITIGNORES_WITH_REQUIRED_RULES = $(__INC_MK_AI_ROOT_DIR)/.gitignore
-ai/sync/skills: ai/module/upgrade common/git/check/gitignore .agents/skills ## Init/sync agents skills in project
+ai/sync/skills: install/yq ai/module/upgrade common/git/check/gitignore .agents/skills ## Init/sync agents skills in project
 	@##~ $(CURDIR)/.ai-agents.yaml - this file should prepared
 	@${INCLUDE_AGENTS} \
 	sett_file="$(__AI_SETTINGS_FILE)"; \
