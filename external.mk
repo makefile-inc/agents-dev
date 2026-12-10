@@ -153,7 +153,7 @@ function ai_sync_external_repos() { \
 			echo_error "Failed to write commit date for '$$repo_name' to '$$stat_file'"; \
 			return 1; \
 		fi; \
-		if ! yaml_set_key_in_file "$$stat_file" "$${stat_key_prefix}.date_sync" "$$date_sync"; then \
+		if ! yaml_set_key_in_file "$$stat_file" "$${stat_key_prefix}.sync_date" "$$date_sync"; then \
 			echo_error "Failed to write sync date for '$$repo_name' to '$$stat_file'"; \
 			return 1; \
 		fi; \
