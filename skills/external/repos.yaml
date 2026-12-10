@@ -1,4 +1,5 @@
 # General
+
 skills_docs:
   kind: general
   url: internal
@@ -8,6 +9,11 @@ anthropic:
   kind: general
   url: https://github.com/anthropics/skills.git
   descriptions: Contains Anthropic's implementation of skills for Claude.
+
+cline:
+  kind: general
+  url: https://github.com/cline/skills.git
+  descriptions: Contains Cline skills.
 
 superpowers:
   kind: general
@@ -25,6 +31,41 @@ dev_trailofbits:
   kind: general
   url: https://github.com/trailofbits/skills.git
   descriptions: Trail of Bits skills and plugins for AI-assisted security analysis, testing, and development.
+
+composiohq_claude:
+  kind: general
+  url: https://github.com/ComposioHQ/awesome-claude-skills.git
+  descriptions: Awesome agent skills for claude from ComposioHQ.
+
+# Skills aggregators
+
+aggregator_voltagent:
+  kind: aggregator
+  url: https://github.com/VoltAgent/awesome-agent-skills.git
+  descriptions: |
+    Awesome agent skills from VoltAgent.
+    WARNING! Not contains skills itself, only aggregation.
+
+aggregator_heilcheng:
+  kind: aggregator
+  url: https://github.com/heilcheng/awesome-agent-skills.git
+  descriptions: |
+    Awesome agent skills from heilcheng.
+    WARNING! Not contains skills itself, only aggregation.
+
+aggregator_sagargupta16:
+  kind: aggregator
+  url: https://github.com/Sagargupta16/awesome-skills.git
+  descriptions: |
+    Awesome agent skills from Sagargupta16.
+    WARNING! Not contains skills itself, only aggregation.
+
+aggregator_appssemble:
+  kind: aggregator
+  url: https://github.com/appssemble/awesome-skill-md.git
+  descriptions: |
+    Awesome agent skills from appssemble.
+    WARNING! Not contains skills itself, only aggregation.
 
 # cloud
 terraform:

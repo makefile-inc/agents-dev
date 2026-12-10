@@ -33,7 +33,7 @@ Checkout to target version:
 ```bash
 pushd .
 cd makefile-agents
-git fetch -a && git checkout v0.2.0
+git fetch -a && git checkout v0.3.0
 git submodule update --recursive --init 
 popd
 ```
@@ -78,7 +78,7 @@ export AGENTS_IS_NO_SUBMODULE=true
 to prevent fail sync operations.
 
 ```bash
-make common/git/submodule/upgrade SUBMODULE_DIR="makefile-agents" CHECKOUT_TO="v0.2.0"
+make common/git/submodule/upgrade SUBMODULE_DIR="makefile-agents" CHECKOUT_TO="v0.3.0"
 ```
 
 or to latest tag:
@@ -98,7 +98,7 @@ or manually:
 ```bash
 pushd .
 cd makefile-agents
-git fetch -a && git checkout v0.2.0
+git fetch -a && git checkout v0.3.0
 git submodule update --recursive
 popd
 ```
@@ -171,6 +171,8 @@ We curate and regularly update useful skills from external repositories (`skills
    ```bash
    make ai/ls/external
    ```
+  **WARNING** Skills packages with kind `aggregator` does not contains skills itself, only aggregation links to another
+  repositories with skills.
 - Add relative paths to specific skills (or whole skill directories containing `SKILL.md`) into `.ai-agents.yaml` under `custom_skills`.
 
 ### Step 4. Sync dev container and skills
