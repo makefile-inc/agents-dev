@@ -253,7 +253,7 @@ function build_dev_image() { \
 		if ! base_for_base="$$(get_base_image_for_final_image "$$name")"; then \
 			echo_error "Cannot get base image for base image '$$name'"; \
 			return 1; \
-		fi;
+		fi; \
 		if [ -n "$$base_for_base" ]; then \
 			__base_image_args["BASE_IMAGE"]="$$base_for_base"; \
 			base_image_not_hashed="$$base_for_base"; \
@@ -291,9 +291,8 @@ function build_dev_image() { \
 		fi; \
 		if [ -d "$${full_dir}/settings" ]; then \
 			local desc_file="$${full_dir}/settings/$(__FINAL_IMAGES_DESCRIPTION_BASENAME)"; \
-			if ! touch "$$desc_file"; then \
-				echo_error "cannot touch description '$$name' file '$$desc_file'"; \
-				return 1; \
+			if [ ! -f "$$desc_file" ]; then \
+				echo '{}' > "$$desc_file"; \
 			fi; \
 			local -A desc_dict=(); \
 			desc_dict["base_image"]="$$base_image_not_hashed"; \
@@ -347,7 +346,7 @@ agent-dev/dev-containers/base/build: install/yq ## Build base images for final d
 		build_dev_image "$$1" "base"; \
 		return $$?; \
 	}; \
-	if ! foreach_dir_by_glob "$(__BASE_IMAGES_DIR)" "*" "__build_bases"; then \
+	if ! NO_WARN=true foreach_dir_by_glob "$(__BASE_IMAGES_DIR)" "*" "__build_bases"; then \
 		exit_with_err "Build base images failed"; \
 	fi
 
@@ -365,7 +364,7 @@ agent-dev/dev-containers/final/build: install/yq ## Build final dev container im
 		build_dev_image "$$1" "final" "$$base_image_name"; \
 		return $$?; \
 	}; \
-	if ! foreach_dir_by_glob "$(__BASE_IMAGES_FINAL_DIR)" "*" "__build_finals"; then \
+	if ! NO_WARN=true foreach_dir_by_glob "$(__BASE_IMAGES_FINAL_DIR)" "*" "__build_finals"; then \
 		exit_with_err "Build final images failed"; \
 	fi
 

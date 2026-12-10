@@ -438,19 +438,27 @@ dev-containers/
 We intentionally build our own base images so builds are reproducible and do not depend on external mutable tags.
 
 Requirements for every image under `dev-containers/base/<name>/`:
+- please set base image for base into file `.base_image_name`. This image passed as `BASE_IMAGE` build arg during build
+- prepare `build-args.yaml`, this file **should** contains `NODE_VERSION` arg, otherwise `init-base.sh` will fail.
 - **`VERSION` file is required:** must contain a semantic version (e.g., `0.1.0`). Always increment `VERSION` when modifying the `Dockerfile` or scripts.
-- the base `Dockerfile` defines ENV variables (`USERNAME`, `USER_UID`, `USER_GID`, `NODE_VERSION`) 
+- the base `Dockerfile` defines ENV variables: 
+  - `USERNAME`
+  - `USER_UID`
+  - `USER_GID`
+  - `NODE_VERSION` 
+
+  Otherwise `init-base.sh` will fail.
 - installs system packages (for apt-based can use `.scripts/apt-install.sh`), Required packages:
-  - ca-certificates
-  - curl
-  - git
-  - sudo
-  - openssh-client
-  - ripgrep
-  - fd-find
-  - tree
-- copies `.scripts/pre-start.sh` to `/pre-start.sh`, runs `/pre-start.sh` and remove `/pre-start.sh`
-  `/pre-start.sh`:
+  - `ca-certificates`
+  - `curl` (needs for install `Node.js`)
+  - `git`
+  - `sudo`
+  - `openssh-client`
+  - `ripgrep`
+  - `fd-find`
+  - `tree`
+- copies `.scripts/init-base.sh` to `/init-base.sh`, runs `/init-base.sh` and remove `/init-base.sh`
+  `/init-base.sh`:
   - prepare `vscode` home.
   - install `Node.js` and `Cline` as root and link to `/usr/local/bin`
 - copies `.scripts/pre-start.sh` to `/pre-start.sh`
