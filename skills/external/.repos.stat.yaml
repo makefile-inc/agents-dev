@@ -3,14 +3,13 @@ anthropic:
   commit_date: "2026-12-04 17:28:56"
   sync_date: "2026-12-08 16:25:40"
 dev_trailofbits:
-  commit: 149d7b21f4067765b82e67029730b42d228ef4b4
-  commit_date: "2026-11-12 17:48:47"
-  sync_date: "2026-12-08 16:25:45"
+  commit: c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5
+  commit_date: "2026-12-10 13:01:04"
+  sync_date: "2026-12-10 18:59:47"
 mattpocock:
-  commit: 1fffdf0c54d934d4cde43044cdf7477ec5284dfd
-  commit_date: "2026-12-09 09:28:51"
-  sync_date: "2026-12-08 16:25:59"
-  date_sync: "2026-12-10 03:31:01"
+  commit: de544d8daf3a6da0c6e55fee8b0c136bef0b1b8e
+  commit_date: "2026-12-10 09:15:58"
+  sync_date: "2026-12-10 18:59:50"
 superpowers:
   commit: 22f0b463e7a5e579904dd6211a520321035526f7
   commit_date: "2026-11-03 22:17:07"
