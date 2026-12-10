@@ -33,7 +33,7 @@ Checkout to target version:
 ```bash
 pushd .
 cd makefile-agents
-git fetch -a && git checkout v0.1.0
+git fetch -a && git checkout v0.2.0
 git submodule update --recursive --init 
 popd
 ```
@@ -78,7 +78,7 @@ export AGENTS_IS_NO_SUBMODULE=true
 to prevent fail sync operations.
 
 ```bash
-make common/git/submodule/upgrade SUBMODULE_DIR="makefile-agents" CHECKOUT_TO="v0.1.0"
+make common/git/submodule/upgrade SUBMODULE_DIR="makefile-agents" CHECKOUT_TO="v0.2.0"
 ```
 
 or to latest tag:
@@ -98,7 +98,7 @@ or manually:
 ```bash
 pushd .
 cd makefile-agents
-git fetch -a && git checkout v0.1.0
+git fetch -a && git checkout v0.2.0
 git submodule update --recursive
 popd
 ```
@@ -187,7 +187,10 @@ What happens during `sync`:
 - **Submodule self-upgrade:** automatically upgrades the `agents-dev` submodule to the latest tag (unless `AGENTS_IS_NO_SUBMODULE=true` is exported).
 - **`.gitignore` safety check:** verifies that your root `.gitignore` contains all rules from `agents-dev/.gitignore`. This is critical to prevent accidentally committing local agent state, `.devcontainer/.env` secrets, or synced files into git.
 - **Skills installation:** resolves and copies selected suit skills and `custom_skills` into `.agents/skills/`, removing obsolete managed skills that are no longer listed in `.ai-agents.yaml`.
-- **Dev container setup:** copies `devcontainer.json` into `.devcontainer/devcontainer.json` with the pinned final image tag and creates `.devcontainer/.env` from `dev-containers/example.env` if it does not exist yet.
+- **Dev container setup:** copies: 
+  - `settings/devcontainer.json` into `.devcontainer/devcontainer.json` with the pinned final image tag and creates 
+  - `.devcontainer/.env` from `dev-containers/example.env` if it does not exist yet
+  - `settings/description.yaml` into `.devcontainer/description.yaml` - file with current versions and none-hashed image tags for observe.
 
 ### Step 5. Add your own local project skills (optional)
 
@@ -269,9 +272,9 @@ Next definitions can be included multiple times because sh redeclare function wi
     
       Required.
 
-  - `ai_sync_dev_container` - sync `devcontainer.json` and `.env` into project.
+  - `ai_sync_dev_container` - sync `devcontainer.json` and `.env` and `description.yaml` into project.
 
-    Copies `devcontainer.json` for the specified dev container, updates its `image` field with the target tag, 
+    Copies `settings/devcontainer.json` for the specified dev container, updates its `image` field with the target tag, 
     
     and initializes `.env` from example if missing. 
     
@@ -408,11 +411,14 @@ Directory structure:
 dev-containers/
 ├── example.env                 # Reference .env template copied to projects on sync
 ├── .scripts/                   # Shared setup scripts copied into build context before build
+│   └── apt-install.sh          # Utils script for install apt packages with apt initialization and cleanup
+│   └── init-base.sh            # Initializes base images (install base apt packages, prepare directories, install node and cline)
 │   └── pre-start.sh            # Initializes Cline settings inside the container
 ├── base/                       # Base OS/runtime images
 │   ├── tags.yaml               # Auto-updated map of built base image tags
 │   └── <base-name>/
 │       ├── Dockerfile
+|       ├── .base_image_name    # Name of the base image for base image
 │       ├── VERSION             # Required image version (e.g., 0.1.0)
 │       └── build-args.yaml     # Optional build arguments
 └── final/                      # Final project-ready images built on top of base images
@@ -423,7 +429,8 @@ dev-containers/
         ├── .base_image_name    # Name of the base image directory from base/
         ├── build-args.yaml     # Optional build arguments
         └── settings/
-            └── devcontainer.json
+            └── devcontainer.json # Dev container settings for run
+            └── description.yaml  # Description with versions and none-hashed tags for observe current image 
 ```
 
 #### Base
@@ -431,8 +438,30 @@ dev-containers/
 We intentionally build our own base images so builds are reproducible and do not depend on external mutable tags.
 
 Requirements for every image under `dev-containers/base/<name>/`:
+- please set base image for base into file `.base_image_name`. This image passed as `BASE_IMAGE` build arg during build
+- prepare `build-args.yaml`, this file **should** contains `NODE_VERSION` arg, otherwise `init-base.sh` will fail.
 - **`VERSION` file is required:** must contain a semantic version (e.g., `0.1.0`). Always increment `VERSION` when modifying the `Dockerfile` or scripts.
-- **Cline must be installed:** every base image must pre-install **Cline** so downstream final images inherit a working agent runtime.
+- the base `Dockerfile` defines ENV variables: 
+  - `USERNAME`
+  - `USER_UID`
+  - `USER_GID`
+  - `NODE_VERSION` 
+
+  Otherwise `init-base.sh` will fail.
+- installs system packages (for apt-based can use `.scripts/apt-install.sh`), Required packages:
+  - `ca-certificates`
+  - `curl` (needs for install `Node.js`)
+  - `git`
+  - `sudo`
+  - `openssh-client`
+  - `ripgrep`
+  - `fd-find`
+  - `tree`
+- copies `.scripts/init-base.sh` to `/init-base.sh`, runs `/init-base.sh` and remove `/init-base.sh`
+  `/init-base.sh`:
+  - prepare `vscode` home.
+  - install `Node.js` and `Cline` as root and link to `/usr/local/bin`
+- copies `.scripts/pre-start.sh` to `/pre-start.sh`
 
 #### Final
 
@@ -443,8 +472,9 @@ Requirements for every image under `dev-containers/final/<name>/`:
 - **`VERSION` file is required:** always increment `VERSION` on any change.
 - **Shared `.scripts/` directory:** before `docker build`, the entire `dev-containers/.scripts/` directory is copied into the image build context so `Dockerfile` can copy and use scripts from `.scripts/` (such as `pre-start.sh`).
 - **`settings/devcontainer.json`:** must be placed inside `<final-name>/settings/devcontainer.json`. The `image` field is populated automatically from `dev-containers/final/tags.yaml` when a user runs `make ai/sync/dev-container`.
+- `settings/description.yaml` - copies to `.devcontainer/description.yaml` when a user runs `make ai/sync/dev-container`
 - **Mandatory `devcontainer.json` settings:**
-  - `postCreateCommand` **must** invoke `pre-start.sh` (e.g., `"postCreateCommand": "/usr/local/bin/pre-start.sh"`), otherwise Cline configuration will not be initialized.
+  - `postCreateCommand` **must** invoke `pre-start.sh` (e.g., `"postCreateCommand": "/pre-start.sh"`), otherwise Cline configuration will not be initialized.
   - `runArgs` **must** include `"--env-file", ".devcontainer/.env"` so environment variables and API secrets are passed into the container.
 
 #### Build & Deploy targets

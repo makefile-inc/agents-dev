@@ -21,3 +21,5 @@ __EXTERNAL_SKILLS_DIR ?= $(__SKILLS_SRC_DIR)/external
 __EXTERNAL_REPOS_STAT_FILE ?= $(__EXTERNAL_SKILLS_DIR)/.repos.stat.yaml
 __EXTERNAL_REPOS_FILE ?= $(__EXTERNAL_SKILLS_DIR)/repos.yaml
 __AI_TMP_DIR ?= $(CURDIR)/.tmp-ai-sync
+
+__FINAL_IMAGES_DESCRIPTION_BASENAME = description.yaml

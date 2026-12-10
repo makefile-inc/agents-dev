@@ -24,8 +24,8 @@
 #     Arguments:
 #       $1 - relative path to custom skill or skill suit
 #            Required.
-#   ai_sync_dev_container - sync devcontainer.json and .env into project
-#     Copies devcontainer.json for the specified dev container, updates its `image` field with the target tag, and initializes `.env` from example if missing.
+#   ai_sync_dev_container - sync devcontainer.json, description.yaml and .env into project
+#     Copies devcontainer.json and description.yaml (if present) for the specified dev container, updates `image` field with the target tag, and initializes `.env` from example if missing.
 #     Skips execution with a warning if dev container name is empty or null.
 #     Diagnostics are written to stderr.
 #     Function returns 0 on success, 1 on error.
@@ -45,6 +45,22 @@
 #       $2 - path to source skills root directory
 #            Required.
 #       $3 - path to destination skills directory
+#            Required.
+#   ai_ls_suits - list available base AI skills suits
+#     Prints available skill suit names and their README descriptions to stdout.
+#     Diagnostics are written to stderr.
+#     Function returns 0 on success, 1 on error.
+#     Arguments:
+#       $1 - path to source skills root directory
+#            Required.
+#   ai_ls_external - list synced external AI skills repositories
+#     Prints synced external repositories metadata and usage paths to stdout.
+#     Diagnostics are written to stderr.
+#     Function returns 0 on success, 1 on error.
+#     Arguments:
+#       $1 - path to external repositories YAML config file
+#            Required.
+#       $2 - path to external repositories sync status YAML file
 #            Required.
 define INCLUDE_AGENTS
 ${INCLUDE_ECHO} \
@@ -182,6 +198,18 @@ function ai_sync_dev_container() { \
 	if ! cp "$$dev_container_json" "$$json_dest"; then \
 		echo_error "cannot copy $${dev_container_json_name} from '$$dev_container_json' to '$$dest_dir' for '$$dev_container'"; \
 		return 1; \
+	fi; \
+	local desc_yaml_name="$(__FINAL_IMAGES_DESCRIPTION_BASENAME)"; \
+	local desc_yaml="$${final_dir}/settings/$${desc_yaml_name}"; \
+	local desc_dest="$${dest_dir}/$${desc_yaml_name}"; \
+	if [ -f "$$desc_yaml" ]; then \
+		if ! cp "$$desc_yaml" "$$desc_dest"; then \
+			echo_error "cannot copy $${desc_yaml_name} from '$$desc_yaml' to '$$dest_dir' for '$$dev_container'"; \
+			return 1; \
+		fi; \
+	else \
+		rm -f "$$desc_dest"; \
+		echo_warn "$${desc_yaml_name} not found for '$$dev_container'. Skip"; \
 	fi; \
 	local tags_file="$(__FINAL_IMAGES_DIR)/tags.yaml"; \
 	local target_tag=""; \
@@ -475,7 +503,7 @@ ai/module/upgrade: ## Upgrade agents-dev module to latest tag in your project
 	@mkdir -p "$(__DEV_CONTAINER_DIR)"
 
 ai/sync/dev-container: export GITIGNORES_WITH_REQUIRED_RULES = $(__INC_MK_AI_ROOT_DIR)/.gitignore
-ai/sync/dev-container: ai/module/upgrade common/git/check/gitignore .devcontainer ## Init/sync agents dev container in project
+ai/sync/dev-container: install/yq ai/module/upgrade common/git/check/gitignore .devcontainer ## Init/sync agents dev container in project
 	@##~ $(CURDIR)/.ai-agents.yaml - this file should prepared
 	@${INCLUDE_AGENTS} \
 	sett_file="$(__AI_SETTINGS_FILE)"; \
@@ -509,7 +537,7 @@ ai/cleanup/dev-container: ## Remove dev container settings from project
 	@mkdir -p "$(__SKILLS_DEST_DIR)"
 
 ai/sync/skills: export GITIGNORES_WITH_REQUIRED_RULES = $(__INC_MK_AI_ROOT_DIR)/.gitignore
-ai/sync/skills: ai/module/upgrade common/git/check/gitignore .agents/skills ## Init/sync agents skills in project
+ai/sync/skills: install/yq ai/module/upgrade common/git/check/gitignore .agents/skills ## Init/sync agents skills in project
 	@##~ $(CURDIR)/.ai-agents.yaml - this file should prepared
 	@${INCLUDE_AGENTS} \
 	sett_file="$(__AI_SETTINGS_FILE)"; \

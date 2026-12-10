@@ -1,10 +1,33 @@
-FROM mcr.microsoft.com/devcontainers/base:bookworm
+ARG BASE_IMAGE
+
+FROM ${BASE_IMAGE}
+
+ARG USERNAME=vscode
+ARG USER_UID=1000
+ARG USER_GID=$USER_UID
+ARG NODE_VERSION=26
+
+ENV USERNAME="${USERNAME}" \
+    USER_UID="${USER_UID}" \
+    USER_GID="${USER_GID}" \
+    NODE_VERSION="${NODE_VERSION}"
 
 COPY ./VERSION /VERSION
-COPY ./.scripts/pre-start.sh /pre-start.sh
+COPY ./.scripts/apt-install.sh /apt-install.sh
 
-RUN curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.41.0/install.sh | bash && \
-    \. "$HOME/.nvm/nvm.sh" && \
-    nvm install 26 && \
-    npm install -g cline && \
-    chmod 555 /pre-start.sh
+RUN chmod 700 /apt-install.sh && \
+    /apt-install.sh \
+        ca-certificates \
+        curl \
+        git \
+        sudo \
+        openssh-client \
+        ripgrep \
+        fd-find \
+        tree \
+    && rm -f /apt-install.sh
+
+COPY ./.scripts/pre-start.sh /pre-start.sh
+COPY ./.scripts/init-base.sh /init-base.sh
+
+RUN chmod 700 /init-base.sh && /init-base.sh && rm -f /init-base.sh

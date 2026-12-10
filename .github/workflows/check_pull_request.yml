@@ -1,0 +1,46 @@
+name: Check pull request
+on:
+  pull_request:
+    types:
+      - opened
+      - synchronize
+      - reopened
+
+jobs:
+  skills:
+    name: "Check skills and dev-container synced itself"
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+    - &checkout_step
+      name: Checkout
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        fetch-depth: 0
+        submodules: "recursive"
+        ref: ${{ github.event.pull_request.head.sha }}
+
+    - name: "Check"
+      env:
+        TARGET_NAME: "ai/sync" 
+        HAS_DIFF_MSG: |
+          Skills or dev container not synced for agents-dev repo itself.
+          Please run:
+            make ai/sync
+          and commit changes.
+
+      run: make common/git/check/has-diff
+
+  tag:
+    name: "Check tag incremented in README"
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+    - *checkout_step
+    - name: "Check"
+      env:
+        TAG_COUNT: "3"
+        # ADDITIONAL_README_FILES: ".github/actions/1/README.md=1,.github/actions/1/README.md=5"
+      run: make makefile.inc/readme/check/tag-incremented

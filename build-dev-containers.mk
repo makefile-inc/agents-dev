@@ -11,6 +11,7 @@ __BASE_IMAGES_FINAL_DIR = $(__BASE_DEV_CONTAINERS_DIR)/final
 __BASE_IMAGES_TAGS_BASENAME = tags.yaml
 __BASE_IMAGES_TAGS_FILE = $(__BASE_IMAGES_DIR)/$(__BASE_IMAGES_TAGS_BASENAME)
 
+__BUILD_ARGS_BASENAME = build-args.yaml
 __BASE_IMAGES_BASE_IMAGE_BASENAME = .base_image_name
 
 # INCLUDE_BUILD_BASE - add next sh functions:
@@ -35,6 +36,13 @@ __BASE_IMAGES_BASE_IMAGE_BASENAME = .base_image_name
 #     Arguments:
 #       $1 - path to Dockerfile
 #            Required.
+#   get_version_for_dockerfile - read and trim version from VERSION file next to Dockerfile
+#     Prints trimmed version string to stdout.
+#     Diagnostics are written to stderr.
+#     Function returns 0 on success, 1 on error.
+#     Arguments:
+#       $1 - path to Dockerfile
+#            Required.
 #   get_build_args_for_dockerfile - load Docker build arguments from build-args.yaml into associative array
 #     WARNING! Second argument must be the name of an associative Bash array (passed by nameref); 
 #     do not call inside a subshell if expecting parent scope side effects.
@@ -47,7 +55,8 @@ __BASE_IMAGES_BASE_IMAGE_BASENAME = .base_image_name
 #            Required.
 #   build_dev_image - build (and optionally push) dev-container image and record result tag
 #     Copies helper scripts into build context, resolves build args and optional BASE_IMAGE tag, 
-#     builds image via docker_build, and writes tag to tags.yaml when WRITE_TAGS is set.
+#     populates OCI/custom labels, builds image via docker_build, and writes tag to tags.yaml 
+#     and metadata to settings/description.yaml when WRITE_TAGS is set.
 #     Diagnostics are written to stderr.
 #     Function returns 0 on success, 254 if directory does not exist, 1 on error.
 #     Arguments:
@@ -65,10 +74,38 @@ __BASE_IMAGES_BASE_IMAGE_BASENAME = .base_image_name
 #       $1 - path to final image directory
 #            Required.
 define INCLUDE_BUILD_BASE
+${INCLUDE_ECHO} \
 ${INCLUDE_FS_CONSUME} \
 ${INCLUDE_SPLIT} \
 ${INCLUDE_DOCKER_UTILS} \
 ${INCLUDE_YAML_UTILS} \
+function __get_base_labels() { \
+	local dest_dict_name="$$1"; \
+	local name="$$2"; \
+	local version="$$3"; \
+	local tag="$$4"; \
+	local base_image_tag="$${5:-}"; \
+	local -n __dest_labels="$$dest_dict_name"; \
+	local author="Nikolay Mitrofanov <n.mitrofanow@gmail.com>"; \
+	local vendor="https://github.com/makefile-inc"; \
+	local desc="Dev container $$name for use AI-agents"; \
+	__dest_labels["org.opencontainers.image.authors"]="$$author"; \
+	__dest_labels["org.opencontainers.image.description"]="$$desc"; \
+	__dest_labels["org.opencontainers.image.documentation"]="https://github.com/makefile-inc/agents-dev/blob/main/README.md#dev-container-images"; \
+	__dest_labels["org.opencontainers.image.licenses"]="MIT"; \
+	__dest_labels["org.opencontainers.image.source"]="https://github.com/makefile-inc/agents-dev/tree/main/dev-containers"; \
+	__dest_labels["org.opencontainers.image.title"]="Dev container $$name"; \
+	__dest_labels["org.opencontainers.image.vendor"]="$$vendor"; \
+	__dest_labels["org.opencontainers.image.version"]="$$version"; \
+	__dest_labels["author"]="$$author"; \
+	__dest_labels["description"]="$$desc"; \
+	__dest_labels["vendor"]="$$vendor"; \
+	__dest_labels["version"]="$$version"; \
+	__dest_labels["tag"]="$$tag"; \
+	if [ -n "$$base_image_tag" ]; then \
+		__dest_labels["base_image_tag"]="$$base_image_tag"; \
+	fi; \
+}; \
 function get_dir_path_from_dockerfile() { \
 	local docker_file="$$1"; \
 	local real=""; \
@@ -99,6 +136,22 @@ function get_dir_name_from_dockerfile() { \
 	echo -n "$$name"; \
 	return 0; \
 }; \
+function get_version_for_dockerfile() { \
+	local docker_file="$$1"; \
+	local dir=""; \
+	if ! dir="$$(get_dir_path_from_dockerfile "$$docker_file")"; then \
+		echo_error "cannot extract dirpath for docker file '$$docker_file'"; \
+		return 1; \
+	fi; \
+	local version=""; \
+	local version_path="$${dir}/VERSION"; \
+	if ! version="$$(cat "$$version_path")"; then \
+		echo_error "cannot extract version for docker file path '$$docker_file' from file '$$version_path'"; \
+		return 1; \
+	fi; \
+	echo -n "$$(trim_spaces "$$version")"; \
+	return 0; \
+}; \
 function get_tag_for_dockerfile() { \
 	local docker_file="$$1"; \
 	local dir=""; \
@@ -112,12 +165,9 @@ function get_tag_for_dockerfile() { \
 		return 1; \
 	fi; \
 	local version=""; \
-	local version_path="$${dir}/VERSION"; \
-	if ! version="$$(cat "$$version_path")"; then \
-		echo_error "cannot extract version for docker file path '$$docker_file' from file '$$version_path'"; \
+	if ! version="$$(get_version_for_dockerfile "$$docker_file")"; then \
 		return 1; \
 	fi; \
-	version="$$(trim_spaces "$$version")"; \
 	local name=""; \
 	if ! name="$$(get_dir_name_from_dockerfile "$$docker_file")"; then \
 		echo_error "cannot extract name from docker file '$$docker_file'"; \
@@ -135,7 +185,7 @@ function get_build_args_for_dockerfile() { \
 		echo_error "cannot extract path from docker file '$$docker_file' for fill build args"; \
 		return 1; \
 	fi; \
-	local build_args_file="$${dir}/build-args.yaml"; \
+	local build_args_file="$${dir}/$(__BUILD_ARGS_BASENAME)"; \
 	if [ ! -f "$$build_args_file" ]; then \
 		return 0; \
 	fi; \
@@ -175,6 +225,7 @@ function build_dev_image() { \
 		echo_error "cannot extract build args for $$tp image '$$name'"; \
 		return 1; \
 	fi; \
+	local base_image_not_hashed=""; \
 	if [ -n "$$base_image_name" ]; then \
 		local base_image_tag=""; \
 		local base_tags_file="$(__BASE_IMAGES_TAGS_FILE)"; \
@@ -186,15 +237,41 @@ function build_dev_image() { \
 			echo_error "base image '$$base_image_name' for $$tp image '$$name' tag is empty"; \
 			return 1; \
 		fi; \
+		local -A base_image_labels=(); \
+		if ! get_image_labels "$$base_image_tag" "base_image_labels"; then \
+			echo_error "Cannot extract labels for base image '$$base_image_tag'"; \
+			return 1; \
+		fi; \
+		if [[ -v base_image_labels["tag"] ]]; then \
+			base_image_not_hashed="$${base_image_labels["tag"]}"; \
+		else \
+			base_image_not_hashed="unknown"; \
+		fi; \
 		__base_image_args["BASE_IMAGE"]="$$base_image_tag"; \
+	else \
+		local base_for_base=""; \
+		if ! base_for_base="$$(get_base_image_for_final_image "$$name")"; then \
+			echo_error "Cannot get base image for base image '$$name'"; \
+			return 1; \
+		fi; \
+		if [ -n "$$base_for_base" ]; then \
+			__base_image_args["BASE_IMAGE"]="$$base_for_base"; \
+			base_image_not_hashed="$$base_for_base"; \
+		fi; \
 	fi; \
 	local tag=""; \
 	if ! tag="$$(get_tag_for_dockerfile "$$docker_file")"; then \
 		echo_error "cannot tag for $$tp image '$$name'"; \
 		return 1; \
 	fi; \
+	local version=""; \
+	if ! version="$$(get_version_for_dockerfile "$$docker_file")"; then \
+		return 1; \
+	fi; \
+	local -A dest_labels=(); \
+	__get_base_labels "dest_labels" "$$name" "$$version" "$$tag" "$$base_image_not_hashed"; \
 	local result_tag=""; \
-	if ! RES_TAG_DEST_VAR="result_tag" docker_build "$$tag" "__base_image_args" "$$docker_file" "$$full_dir"; then \
+	if ! RES_TAG_DEST_VAR="result_tag" docker_build "$$tag" "__base_image_args" "dest_labels" "$$docker_file" "$$full_dir"; then \
 		echo_error "cannot build $$tp image '$$name'"; \
 		return 1; \
 	fi; \
@@ -211,6 +288,25 @@ function build_dev_image() { \
 		if ! yaml_set_key_in_file "$$tags_file" "$$name" "$$result_tag"; then \
 			echo_error "cannot set tag '$$tag' for $$tp image '$$name' in tags file '$$tags_file'"; \
 			return 1; \
+		fi; \
+		if [ -d "$${full_dir}/settings" ]; then \
+			local desc_file="$${full_dir}/settings/$(__FINAL_IMAGES_DESCRIPTION_BASENAME)"; \
+			if [ ! -f "$$desc_file" ]; then \
+				echo '{}' > "$$desc_file"; \
+			fi; \
+			local -A desc_dict=(); \
+			desc_dict["base_image"]="$$base_image_not_hashed"; \
+			desc_dict["tag"]="$$tag"; \
+			desc_dict["hashed_tag"]="$$result_tag"; \
+			desc_dict["version"]="$$version"; \
+			desc_dict["name"]="$$name"; \
+			for kk in "$${!desc_dict[@]}"; do \
+				local vv="$${desc_dict[$$kk]}"; \
+				if ! yaml_set_key_in_file "$$desc_file" "$$kk" "$$vv"; then \
+					echo_error "cannot set '$$kk' '$$vv' for $$name image in description file '$$desc_file'"; \
+					return 1; \
+				fi; \
+			done; \
 		fi; \
 	fi; \
 	return 0; \
@@ -250,7 +346,7 @@ agent-dev/dev-containers/base/build: install/yq ## Build base images for final d
 		build_dev_image "$$1" "base"; \
 		return $$?; \
 	}; \
-	if ! foreach_dir_by_glob "$(__BASE_IMAGES_DIR)" "*" "__build_bases"; then \
+	if ! NO_WARN=true foreach_dir_by_glob "$(__BASE_IMAGES_DIR)" "*" "__build_bases"; then \
 		exit_with_err "Build base images failed"; \
 	fi
 
@@ -268,12 +364,12 @@ agent-dev/dev-containers/final/build: install/yq ## Build final dev container im
 		build_dev_image "$$1" "final" "$$base_image_name"; \
 		return $$?; \
 	}; \
-	if ! foreach_dir_by_glob "$(__BASE_IMAGES_FINAL_DIR)" "*" "__build_finals"; then \
+	if ! NO_WARN=true foreach_dir_by_glob "$(__BASE_IMAGES_FINAL_DIR)" "*" "__build_finals"; then \
 		exit_with_err "Build final images failed"; \
 	fi
 
 agent-dev/dev-containers/deploy: export DOCKER_IMAGE_BUILD_AND_PUSH = true
-agent-dev/dev-containers/deploy: export export WRITE_TAGS = true
+agent-dev/dev-containers/deploy: export WRITE_TAGS = true
 agent-dev/dev-containers/deploy: agent-dev/dev-containers/base/build agent-dev/dev-containers/final/build ## Build base and final images dev container and push
 
 .PHONY: agent-dev/dev-containers/base/build agent-dev/dev-containers/final/build agent-dev/dev-containers/deploy
