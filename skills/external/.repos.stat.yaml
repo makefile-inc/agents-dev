@@ -7,9 +7,10 @@ dev_trailofbits:
   commit_date: "2026-11-12 17:48:47"
   sync_date: "2026-12-08 16:25:45"
 mattpocock:
-  commit: 9169c92c5e536f285f006f878095963b4afc675e
-  commit_date: "2026-12-08 09:19:44"
+  commit: 1fffdf0c54d934d4cde43044cdf7477ec5284dfd
+  commit_date: "2026-12-09 09:28:51"
   sync_date: "2026-12-08 16:25:59"
+  date_sync: "2026-12-10 03:31:01"
 superpowers:
   commit: 22f0b463e7a5e579904dd6211a520321035526f7
   commit_date: "2026-11-03 22:17:07"
