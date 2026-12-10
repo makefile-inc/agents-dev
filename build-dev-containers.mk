@@ -13,7 +13,6 @@ __BASE_IMAGES_TAGS_FILE = $(__BASE_IMAGES_DIR)/$(__BASE_IMAGES_TAGS_BASENAME)
 
 __BUILD_ARGS_BASENAME = build-args.yaml
 __BASE_IMAGES_BASE_IMAGE_BASENAME = .base_image_name
-__FINAL_IMAGES_DESCRIPTION_BASENAME = description.yaml
 
 # INCLUDE_BUILD_BASE - add next sh functions:
 #   get_dir_path_from_dockerfile - resolve real directory path containing Dockerfile
@@ -37,6 +36,13 @@ __FINAL_IMAGES_DESCRIPTION_BASENAME = description.yaml
 #     Arguments:
 #       $1 - path to Dockerfile
 #            Required.
+#   get_version_for_dockerfile - read and trim version from VERSION file next to Dockerfile
+#     Prints trimmed version string to stdout.
+#     Diagnostics are written to stderr.
+#     Function returns 0 on success, 1 on error.
+#     Arguments:
+#       $1 - path to Dockerfile
+#            Required.
 #   get_build_args_for_dockerfile - load Docker build arguments from build-args.yaml into associative array
 #     WARNING! Second argument must be the name of an associative Bash array (passed by nameref); 
 #     do not call inside a subshell if expecting parent scope side effects.
@@ -49,7 +55,8 @@ __FINAL_IMAGES_DESCRIPTION_BASENAME = description.yaml
 #            Required.
 #   build_dev_image - build (and optionally push) dev-container image and record result tag
 #     Copies helper scripts into build context, resolves build args and optional BASE_IMAGE tag, 
-#     builds image via docker_build, and writes tag to tags.yaml when WRITE_TAGS is set.
+#     populates OCI/custom labels, builds image via docker_build, and writes tag to tags.yaml 
+#     and metadata to settings/description.yaml when WRITE_TAGS is set.
 #     Diagnostics are written to stderr.
 #     Function returns 0 on success, 254 if directory does not exist, 1 on error.
 #     Arguments:
@@ -67,6 +74,7 @@ __FINAL_IMAGES_DESCRIPTION_BASENAME = description.yaml
 #       $1 - path to final image directory
 #            Required.
 define INCLUDE_BUILD_BASE
+${INCLUDE_ECHO} \
 ${INCLUDE_FS_CONSUME} \
 ${INCLUDE_SPLIT} \
 ${INCLUDE_DOCKER_UTILS} \
@@ -95,7 +103,7 @@ function __get_base_labels() { \
 	__dest_labels["version"]="$$version"; \
 	__dest_labels["tag"]="$$tag"; \
 	if [ -n "$$base_image_tag" ]; then \
-		__dest_labels["base_image_tag"]="$$tag"; \
+		__dest_labels["base_image_tag"]="$$base_image_tag"; \
 	fi; \
 }; \
 function get_dir_path_from_dockerfile() { \
@@ -284,7 +292,7 @@ function build_dev_image() { \
 		if [ -d "$${full_dir}/settings" ]; then \
 			local desc_file="$${full_dir}/settings/$(__FINAL_IMAGES_DESCRIPTION_BASENAME)"; \
 			if ! touch "$$desc_file"; then \
-				echo_error "cannot touch description '$$name' file file '$$desc_file'"; \
+				echo_error "cannot touch description '$$name' file '$$desc_file'"; \
 				return 1; \
 			fi; \
 			local -A desc_dict=(); \
@@ -362,7 +370,7 @@ agent-dev/dev-containers/final/build: install/yq ## Build final dev container im
 	fi
 
 agent-dev/dev-containers/deploy: export DOCKER_IMAGE_BUILD_AND_PUSH = true
-agent-dev/dev-containers/deploy: export export WRITE_TAGS = true
+agent-dev/dev-containers/deploy: export WRITE_TAGS = true
 agent-dev/dev-containers/deploy: agent-dev/dev-containers/base/build agent-dev/dev-containers/final/build ## Build base and final images dev container and push
 
 .PHONY: agent-dev/dev-containers/base/build agent-dev/dev-containers/final/build agent-dev/dev-containers/deploy
