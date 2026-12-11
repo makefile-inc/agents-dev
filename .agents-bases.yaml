@@ -1,10 +1,18 @@
+# skills for writing Makefiles 
 makefile:
   dev_container: "bash"
   skills:
   - "makefile"
 
+# skills for develop repositories in https://github.com/makefile-inc organization
 makefile.inc:
   dev_container: "bash"
   skills:
   - "makefile"
   - "makefile.inc"
+
+# skills for writing bash scripts 
+bash:
+  dev_container: "bash"
+  skills:
+  - "bash"

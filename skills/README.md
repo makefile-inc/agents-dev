@@ -1,14 +1,28 @@
-# Base skills for ai agents
+# Base skills and skills suits for ai agents
 
-This folder contains skills for varies of types projects
+This folder contains skills suits for varies of types projects.
 
+- [bash](./makefile/) - skills for validating, verifying, and documentation for `bash` scripts.
 - [makefile](./makefile/) - skills for validating, verifying, and documentation for `Makefile`
 - [makefile.inc](./makefile/) - skills for generating pr message and README documentation 
   for repositories in [makefile.inc organization](https://github.com/makefile-inc)
 
-## External 
+## External
 
-### Skills spec
+[External](./external/) dir contains cloned repos (not as submodule) with auto-sync via
+target `agent-dev/external-skills/sync` and via CI schedule workflows.
+
+All repos for sync placed in [repos.yaml](./external/repos.yaml).
+These skills can be added in target repo via `.ai-agents.yaml["custom_skills"]` setting.
+
+**Warning!** Directories begin with `aggregator_*` contains awesome repos with links
+to another repos with skills and not contains skills itself.
+
+### Specifications and tutorials
+
+Placed in [skills_docs](./external/skills_docs/) directory.
+
+#### Skills spec
 
 Copied from [agentskills.io](https://agentskills.io/specification).
 
@@ -16,13 +30,7 @@ Last updated 2026-12-05 19:30 UTC.
 
 Placed [here](./.external/agents-skills-spec.md)
 
-### Skills repositories 
-
-- [anthropics](https://github.com/anthropics/skills)
-- [obra superpowers](https://github.com/obra/superpowers)
-- [cc skills golang](https://github.com/samber/cc-skills-golang)
-
-#### Gemini
+#### Tutorials from Google Gemini
 
 - [overview](./.external/gemini/overview.md)
   
