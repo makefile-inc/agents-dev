@@ -33,7 +33,7 @@ Checkout to target version:
 ```bash
 pushd .
 cd makefile-agents
-git fetch -a && git checkout v0.3.0
+git fetch -a && git checkout v0.4.0
 git submodule update --recursive --init 
 popd
 ```
@@ -78,7 +78,7 @@ export AGENTS_IS_NO_SUBMODULE=true
 to prevent fail sync operations.
 
 ```bash
-make common/git/submodule/upgrade SUBMODULE_DIR="makefile-agents" CHECKOUT_TO="v0.3.0"
+make common/git/submodule/upgrade SUBMODULE_DIR="makefile-agents" CHECKOUT_TO="v0.4.0"
 ```
 
 or to latest tag:
@@ -98,7 +98,7 @@ or manually:
 ```bash
 pushd .
 cd makefile-agents
-git fetch -a && git checkout v0.3.0
+git fetch -a && git checkout v0.4.0
 git submodule update --recursive
 popd
 ```
@@ -141,6 +141,8 @@ See more section [Customize output help in our project](https://github.com/makef
 ## Usage
 
 The main goal of this module is to give you a pre-configured **dev container** for safely running AI agents inside an isolated container, along with ready-to-use **skills suits** and curated **external skills** that you can plug into any repository with minimal configuration and keep up-to-date with a single command.
+
+Base suits and external skills described in [README.md](./skills/README.md).
 
 ### Step 1. Create `.ai-agents.yaml`
 
