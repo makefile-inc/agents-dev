@@ -33,7 +33,7 @@ Checkout to target version:
 ```bash
 pushd .
 cd makefile-agents
-git fetch -a && git checkout v0.4.0
+git fetch -a && git checkout v0.5.0
 git submodule update --recursive --init 
 popd
 ```
@@ -78,7 +78,7 @@ export AGENTS_IS_NO_SUBMODULE=true
 to prevent fail sync operations.
 
 ```bash
-make common/git/submodule/upgrade SUBMODULE_DIR="makefile-agents" CHECKOUT_TO="v0.4.0"
+make common/git/submodule/upgrade SUBMODULE_DIR="makefile-agents" CHECKOUT_TO="v0.5.0"
 ```
 
 or to latest tag:
@@ -98,7 +98,7 @@ or manually:
 ```bash
 pushd .
 cd makefile-agents
-git fetch -a && git checkout v0.4.0
+git fetch -a && git checkout v0.5.0
 git submodule update --recursive
 popd
 ```
@@ -502,10 +502,13 @@ go-dev:
 ```
 
 Checklist for adding a new suit:
+- **Skills dir prefix:** - every skill dir should have prefix `SUIT_NAME`, for example `lib-bash-consumer` for `lib-bash` suit
 - **Register in `.agents-bases.yaml`:** add the suit key with its `skills` list and optional `dev_container` name.
 - **Prepare final dev container image:** if the suit requires a dedicated environment, add it under `dev-containers/final/<dev_container>/` and deploy it.
 - **Compose suits:** a suit in `.agents-bases.yaml` can reference multiple skill directories from `skills/` to form a composite bundle.
 - **Use symlinks to `external/` skills:** inside `skills/<suit-name>/`, you can create relative symlinks pointing to skills in `skills/external/<repo>/...` so external skills are included automatically without duplicating files.
+- **Add README:** add `README` file to suit dir `skills/SUIT_NAME/README` for show description in `ai/ls` and `ai/ls/suits` targets.
+  Describe (in short) every skill.
 
 #### Add and sync external
 
