@@ -33,7 +33,7 @@ Checkout to target version:
 ```bash
 pushd .
 cd makefile-agents
-git fetch -a && git checkout v0.5.0
+git fetch -a && git checkout v0.6.0
 git submodule update --recursive --init 
 popd
 ```
@@ -78,7 +78,7 @@ export AGENTS_IS_NO_SUBMODULE=true
 to prevent fail sync operations.
 
 ```bash
-make common/git/submodule/upgrade SUBMODULE_DIR="makefile-agents" CHECKOUT_TO="v0.5.0"
+make common/git/submodule/upgrade SUBMODULE_DIR="makefile-agents" CHECKOUT_TO="v0.6.0"
 ```
 
 or to latest tag:
@@ -98,7 +98,7 @@ or manually:
 ```bash
 pushd .
 cd makefile-agents
-git fetch -a && git checkout v0.5.0
+git fetch -a && git checkout v0.6.0
 git submodule update --recursive
 popd
 ```
@@ -143,6 +143,24 @@ See more section [Customize output help in our project](https://github.com/makef
 The main goal of this module is to give you a pre-configured **dev container** for safely running AI agents inside an isolated container, along with ready-to-use **skills suits** and curated **external skills** that you can plug into any repository with minimal configuration and keep up-to-date with a single command.
 
 Base suits and external skills described in [README.md](./skills/README.md).
+
+### Step 0. If agents-dev placed as submodule of another module
+
+If you use submodule, contains `agents-dev` submodule, you can use `agents-dev` from this module.
+
+For example, if you use `lib-bash` submodule, contains `agents-dev` submodule in `makefile-agents` subdir,
+
+just place in top of your `Makefile` (before include parent submodule) path to `agents-dev` dir in `AI_AGENTS_IN_SUBMODULE`, like:
+```Makefile
+AI_AGENTS_IN_SUBMODULE = $(CURDIR)/lib-bash/makefile-agents
+
+include $(CURDIR)/lib-bash/include.mk.full.inc
+
+...
+```
+
+**Warning!** In this case, sync targets not upgrade your parent module. You need upgrade your parent module
+before call `make ai/sync`
 
 ### Step 1. Create `.ai-agents.yaml`
 

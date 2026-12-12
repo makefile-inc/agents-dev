@@ -1,6 +1,8 @@
 # Copyright 2026
 # license that can be found in the LICENSE file.
 
+export __AI_AGENTS_IN_SUBMODULE = $(__AI_SUBMODULE)
+
 # INCLUDE_AGENTS - add next sh functions:
 #   ai_settings_extract_suit_name - extract base suit name from AI settings YAML file
 #     Validates the settings file and extracts the `suit` key value.
@@ -488,6 +490,10 @@ ai/module/upgrade: ## Upgrade agents-dev module to latest tag in your project
 	@${INCLUDE_ECHO} \
 	if [ -n "$${AGENTS_IS_NO_SUBMODULE:-}" ]; then \
 		echo_warn "AGENTS_IS_NO_SUBMODULE passed. Skip"; \
+		exit 0; \
+	fi; \
+	if [ -n "$${__AI_AGENTS_IN_SUBMODULE:-}" ]; then \
+		echo_warn "AI_AGENTS_IN_SUBMODULE passed. Skip"; \
 		exit 0; \
 	fi; \
 	if [ "$(CURDIR)" == "$(__INC_MK_AI_ROOT_DIR)" ]; then \

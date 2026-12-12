@@ -1,8 +1,15 @@
 # Copyright 2026
 # license that can be found in the LICENSE file.
 
+__AI_SUBMODULE = 
+
 __INC_MK_AI_ROOT_DIR_SLASH := $(dir $(realpath $(lastword $(MAKEFILE_LIST))))
 __INC_MK_AI_ROOT_DIR := $(__INC_MK_AI_ROOT_DIR_SLASH:/=)
+
+ifdef AI_AGENTS_IN_SUBMODULE
+	__INC_MK_AI_ROOT_DIR = $(AI_AGENTS_IN_SUBMODULE)
+	__AI_SUBMODULE = $(AI_AGENTS_IN_SUBMODULE)
+endif
 
 __AI_SETTINGS_FILE ?= $(CURDIR)/.ai-agents.yaml
 __AGENTS_BASES_FILE ?= $(__INC_MK_AI_ROOT_DIR)/.agents-bases.yaml
