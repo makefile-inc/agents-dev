@@ -1,1 +1,4 @@
-Skills for writing bash scripts.
+Skills for writing bash scripts:
+- bash-coding-patterns - base patterns fow writing and checks bash scripts
+- bash-function-docs - write comment before function: description, arguments, envs, return codes
+- bash-system-architecture - architecture patterns for writing scripts

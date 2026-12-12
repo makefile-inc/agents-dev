@@ -10,7 +10,14 @@ You are adding or modifying base skill suits under `skills/` and `.agents-bases.
 ## Rules for Skill Suits
 
 - Each base suit lives in `skills/<suit-name>/` (must not be named `external` or `skills-docs`, which are forbidden base suit names).
-- Add a `README.md` (or `README`) inside `skills/<suit-name>/` describing the purpose of the suit — `make ai/ls/suits` prints this file to users.
+- every suit skill dir **should** have `SKILL_NAME-` prefix, like: `lib-bash-consumer` for `lib-bash` suit.
+- Add a `README` inside `skills/<suit-name>/` describing the purpose of the suit — `make ai/ls/suits` prints this file to users.
+  Describe (in short) every skill in `README`, like:
+  ```
+  Skills for develop in repositories organization https://github.com/makefile-inc:
+  - makefile-inc-pr-writer - write pull request descriptions for repositories
+  - makefile-inc-readme-docs - validate makefile defines functions to run with bash
+  ```
 - Place individual skills inside `skills/<suit-name>/<skill-name>/SKILL.md`.
 
 ## Reusing External Skills via Symlinks

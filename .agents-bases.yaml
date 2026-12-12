@@ -16,3 +16,10 @@ bash:
   dev_container: "bash"
   skills:
   - "bash"
+
+# Skills for repos (usage) https://github.com/name212/lib-bash library.
+lib-bash:
+  dev_container: "bash"
+  skills:
+  - "bash"
+  - "lib-bash"
