@@ -471,6 +471,68 @@ function ai_ls_external() { \
 		printf '  Last sync: %s UTC\n\n' "$$date_sync"; \
 	done; \
 	return 0; \
+}; \
+function ai_sync_clinerules() { \
+  local skills_dir="$${1:?skills directory is required}"; \
+  local rules_dir="$${2:-.clinerules}"; \
+  local target_file="$${rules_dir}/agents-dev.md"; \
+  mkdir -p "$${rules_dir}"; \
+  { \
+    printf '%s\n\n' "# Managed by agents-dev (make ai/sync). Do not edit manually."; \
+    printf '%s\n' "This repository uses standardized agent skills located in \`$${skills_dir}/\`."; \
+    printf '%s\n\n' "Before planning or implementing changes, read the matching \`SKILL.md\` file(s) listed below and strictly follow their workflows and conventions:"; \
+    if [ -d "$${skills_dir}" ]; then \
+      while IFS= read -r skill_path; do \
+        [ -z "$${skill_path}" ] && continue; \
+        local in_fm=0 in_desc=0 s_name="" s_desc="" line=""; \
+        while IFS= read -r line || [ -n "$${line}" ]; do \
+          line="$${line%$$'\r'}"; \
+          if [ "$${line}" = "---" ]; then \
+            if [ "$${in_fm}" -eq 0 ]; then in_fm=1; continue; else break; fi; \
+          fi; \
+          [ "$${in_fm}" -eq 0 ] && continue; \
+          case "$${line}" in \
+            name:*) \
+              in_desc=0; \
+              s_name="$${line#name:}"; \
+              s_name="$${s_name#"$${s_name%%[![:space:]]*}"}"; \
+              s_name="$${s_name%\"}"; s_name="$${s_name#\"}"; \
+              s_name="$${s_name%\x27}"; s_name="$${s_name#\x27}"; \
+              ;; \
+            description:*) \
+              s_desc="$${line#description:}"; \
+              s_desc="$${s_desc#"$${s_desc%%[![:space:]]*}"}"; \
+              if [ "$${s_desc}" = "|" ] || [ "$${s_desc}" = ">" ] || [ "$${s_desc}" = "|-" ] || [ "$${s_desc}" = ">-" ]; then \
+                in_desc=1; s_desc=""; \
+              else \
+                in_desc=0; \
+                s_desc="$${s_desc%\"}"; s_desc="$${s_desc#\"}"; \
+                s_desc="$${s_desc%\x27}"; s_desc="$${s_desc#\x27}"; \
+              fi; \
+              ;; \
+            [[:space:]]*) \
+              if [ "$${in_desc}" -eq 1 ]; then \
+                line="$${line#"$${line%%[![:space:]]*}"}"; \
+                if [ -z "$${s_desc}" ]; then s_desc="$${line}"; else s_desc="$${s_desc} $${line}"; fi; \
+              fi; \
+              ;; \
+            *) \
+              in_desc=0; \
+              ;; \
+          esac; \
+        done < "$${skill_path}"; \
+        if [ -n "$${s_name}" ] && [ -n "$${s_desc}" ]; then \
+          printf -- '- `%s`: **%s** — %s\n' "$${skill_path}" "$${s_name}" "$${s_desc}"; \
+        elif [ -n "$${s_name}" ]; then \
+          printf -- '- `%s`: **%s**\n' "$${skill_path}" "$${s_name}"; \
+        elif [ -n "$${s_desc}" ]; then \
+          printf -- '- `%s`: %s\n' "$${skill_path}" "$${s_desc}"; \
+        else \
+          printf -- '- `%s`\n' "$${skill_path}"; \
+        fi; \
+      done < <(find -L "$${skills_dir}" -maxdepth 3 -name "SKILL.md" | sort); \
+    fi; \
+  } > "$${target_file}"; \
 };
 endef
 
@@ -542,8 +604,11 @@ ai/cleanup/dev-container: ## Remove dev container settings from project
 .agents/skills:
 	@mkdir -p "$(__SKILLS_DEST_DIR)"
 
+.clinerules:
+	@mkdir -p "$(__CLINE_RULES_DIR)"
+
 ai/sync/skills: export GITIGNORES_WITH_REQUIRED_RULES = $(__INC_MK_AI_ROOT_DIR)/.gitignore
-ai/sync/skills: install/yq ai/module/upgrade common/git/check/gitignore .agents/skills ## Init/sync agents skills in project
+ai/sync/skills: install/yq ai/module/upgrade common/git/check/gitignore .agents/skills .clinerules ## Init/sync agents skills in project
 	@##~ $(CURDIR)/.ai-agents.yaml - this file should prepared
 	@${INCLUDE_AGENTS} \
 	sett_file="$(__AI_SETTINGS_FILE)"; \
@@ -579,6 +644,9 @@ ai/sync/skills: install/yq ai/module/upgrade common/git/check/gitignore .agents/
 	done; \
 	if ! ai_sync_skills "all_skills" "$(__SKILLS_SRC_DIR)" "$(__SKILLS_DEST_DIR)"; then \
 		exit_with_err "Cannot init/sync agents files"; \
+	fi; \
+	if ! ai_sync_clinerules ".agents/skills" "$(__CLINE_RULES_DIR)"; then \
+		exit_with_err "Cannot init/sync cline rules"; \
 	fi
 
 ai/cleanup/skills: ## Remove only skills from project
@@ -586,7 +654,8 @@ ai/cleanup/skills: ## Remove only skills from project
 	if [ ! -d "$$r_dir" ]; then \
 		exit 0; \
 	fi; \
-	rm -rvf "$$r_dir"
+	rm -rvf "$$r_dir" "$(__CLINE_RULES_DIR)/agents-dev.md"; \
+	rmdir --ignore-fail-on-non-empty "$(__CLINE_RULES_DIR)" 2>/dev/null || true
 
 ai/sync: ai/sync/dev-container ai/sync/skills ## Init/sync agents skills and dev container in project
 	@##~ $(CURDIR)/.ai-agents.yaml - this file should prepared

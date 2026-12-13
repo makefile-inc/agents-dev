@@ -33,7 +33,7 @@ Checkout to target version:
 ```bash
 pushd .
 cd makefile-agents
-git fetch -a && git checkout v0.6.0
+git fetch -a && git checkout v0.7.0
 git submodule update --recursive --init 
 popd
 ```
@@ -78,7 +78,7 @@ export AGENTS_IS_NO_SUBMODULE=true
 to prevent fail sync operations.
 
 ```bash
-make common/git/submodule/upgrade SUBMODULE_DIR="makefile-agents" CHECKOUT_TO="v0.6.0"
+make common/git/submodule/upgrade SUBMODULE_DIR="makefile-agents" CHECKOUT_TO="v0.7.0"
 ```
 
 or to latest tag:
@@ -98,7 +98,7 @@ or manually:
 ```bash
 pushd .
 cd makefile-agents
-git fetch -a && git checkout v0.6.0
+git fetch -a && git checkout v0.7.0
 git submodule update --recursive
 popd
 ```
@@ -209,6 +209,7 @@ What happens during `sync`:
 - **Submodule self-upgrade:** automatically upgrades the `agents-dev` submodule to the latest tag (unless `AGENTS_IS_NO_SUBMODULE=true` is exported).
 - **`.gitignore` safety check:** verifies that your root `.gitignore` contains all rules from `agents-dev/.gitignore`. This is critical to prevent accidentally committing local agent state, `.devcontainer/.env` secrets, or synced files into git.
 - **Skills installation:** resolves and copies selected suit skills and `custom_skills` into `.agents/skills/`, removing obsolete managed skills that are no longer listed in `.ai-agents.yaml`.
+- **Cline rules generation:** generates `.clinerules/agents-dev.md` indexing all active skills in `.agents/skills/` (with their `name` and `description` metadata) so Cline automatically discovers and applies them without manual `@` mentions, while preserving any custom `.clinerules/*.md` files you add.
 - **Dev container setup:** copies: 
   - `settings/devcontainer.json` into `.devcontainer/devcontainer.json` with the pinned final image tag and creates 
   - `.devcontainer/.env` from `dev-containers/example.env` if it does not exist yet
@@ -233,6 +234,52 @@ Our final dev container images are built and maintained by us and already includ
    - Run **Dev Containers: Reopen in Container**.
    - VS Code will pull the pre-built image, mount `.devcontainer/.env`, and automatically configure Cline on container startup.
 
+### Step 7. Run Cline inside the dev container
+
+Once the container is running, `/pre-start.sh` has already initialized the Cline CLI configuration inside the container (`~/.cline`) using the variables from `.devcontainer/.env`.
+
+#### Using Cline via terminal (recommended)
+
+Open the integrated terminal inside VS Code (`Ctrl + ~` or **Terminal > New Terminal**) and start working directly inside the isolated container:
+
+- **Start an interactive session:**
+  ```bash
+  cline
+  ```
+  Use the `Plan` mode first to explore the codebase and agree on an implementation plan, then switch to `Act` mode to apply changes and run commands.
+
+- **Run a one-shot task in Plan mode:**
+  ```bash
+  cline -p "Analyze the repository structure and propose a plan for <your-task>"
+  ```
+
+- **Run autonomously with auto-approve (`-y` / `--yolo`):**
+  Because the dev container isolates your host system, you can safely let Cline read files, edit code, and run tests without manual confirmation prompts:
+  ```bash
+  # Execute a task autonomously in Act mode
+  cline -y "Fix failing unit tests in @pkg/ and verify with go test ./..."
+
+  # Combine auto-approve with a skill for end-to-end execution
+  cline -y "Follow @.agents/skills/go-suit/ rules to implement <feature> and run linters"
+  ```
+
+- **Use installed skills from `.agents/skills/` (automatic or explicit):**
+  During `make ai/sync`, `agents-dev` generates `.clinerules/agents-dev.md` containing an index of all active skills in `.agents/skills/`. Cline automatically reads these rules and activates matching skills based on your task description, or you can reference them explicitly with `@` mentions:
+  ```bash
+  # Automatic discovery: Cline reads .clinerules/agents-dev.md and activates matching skills on its own
+  cline -p "Design a new caching layer for @src/ and write unit tests"
+
+  # Load ALL installed skills in .agents/skills/ into context at once (best when using a focused suit)
+  cline -p "Follow all conventions and workflows from @.agents/skills/ to implement <feature>"
+
+  # Explicitly pin a specific skill or sub-suite
+  cline -p "Follow @.agents/skills/brainstorming/SKILL.md to design a new caching layer for @src/"
+  ```
+
+**WARNING: VS Code extension vs. CLI authentication & host isolation**
+- **Host `~/.cline` is NOT mounted:** By default, the dev container does **not** mount `~/.cline` from your host machine. The container uses its own isolated configuration initialized via `.devcontainer/.env` and `/pre-start.sh`, so your host credentials and global state remain untouched.
+- **Why the dev container is still essential:** The dev container isolates file system writes, shell command execution, installed toolchains, and environment scope from your host OS—allowing you to safely use Cline's auto-approve features (`-y` / `--yolo`) without risking your local machine.
+- **Bypassing the VS Code UI sign-in screen:** The Cline CLI (`~/.cline`) and the VS Code extension (`globalStorage/saoudrizwan.claude-dev`) store secrets separately. If you open the Cline sidebar in VS Code and see a login prompt despite having configured `.devcontainer/.env`, click **"Bring my own API key"** (or the back arrow `←` on the sign-in card), select your provider (e.g., `DeepSeek`), and paste your API key once—it will be persisted across container rebuilds in the `cline-storage` Docker volume.
 
 
 ## Pre-definitions
@@ -382,6 +429,19 @@ Next definitions can be included multiple times because sh redeclare function wi
     	declare -a skills=("base-go"); \
     	ai_sync_skills "skills" "./skills" "./.agents/skills"
     ```
+  - `ai_sync_clinerules` - generate `.clinerules/agents-dev.md` index from synced `SKILL.md` files.
+
+    Scans the destination skills directory for `SKILL.md` files, extracts `name` and `description` from their YAML frontmatter, and writes a managed Cline rules file while preserving user-defined `.clinerules/*.md` files.
+
+    Returns `0` on success, `1` on error.
+
+    Arguments:
+    - `$1` - path to synced skills directory (relative path recommended, e.g., `.agents/skills`).
+
+      Required.
+    - `$2` - path to destination `.clinerules` directory (defaults to `.clinerules`).
+
+      Optional.
 
 ## Targets
 
@@ -418,7 +478,7 @@ Prepare and sync skills for repo.
 - `ai/ls/suits` - list available base AI skills suits.
 - `ai/ls/external` - list available synced external AI skills repositories.
 - `ai/ls` - list all available base suits and external AI skills repositories.
-- `ai/cleanup/skills` - remove `.agents/skills` directory from project.
+- `ai/cleanup/skills` - remove `.agents/skills` directory and managed `.clinerules/agents-dev.md` file from project.
 
 ## Development
 
