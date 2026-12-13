@@ -30,3 +30,5 @@ __EXTERNAL_REPOS_FILE ?= $(__EXTERNAL_SKILLS_DIR)/repos.yaml
 __AI_TMP_DIR ?= $(CURDIR)/.tmp-ai-sync
 
 __FINAL_IMAGES_DESCRIPTION_BASENAME = description.yaml
+
+__CLINE_RULES_DIR = $(CURDIR)/.clinerules
