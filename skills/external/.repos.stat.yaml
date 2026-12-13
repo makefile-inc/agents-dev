@@ -7,13 +7,13 @@ aggregator_heilcheng:
   commit_date: "2026-11-24 15:33:43"
   sync_date: "2026-12-10 19:33:30"
 aggregator_sagargupta16:
-  commit: 8e82cdbd2e8d8a88fe100de1f71ce814c4e58a7f
-  commit_date: "2026-12-10 17:24:46"
-  sync_date: "2026-12-10 19:33:33"
+  commit: c8ec2c5604d039d42401bee1e4f070a61099189c
+  commit_date: "2026-12-13 01:24:26"
+  sync_date: "2026-12-13 04:50:00"
 aggregator_voltagent:
-  commit: ed7e4fc0abbfe943a98e814c1de56661e4389260
-  commit_date: "2026-12-11 11:21:57"
-  sync_date: "2026-12-12 06:03:06"
+  commit: 80e3aaea29f003f571851992f9d62b2d080d639e
+  commit_date: "2026-12-13 03:13:19"
+  sync_date: "2026-12-13 04:50:01"
 anthropic:
   commit: c82f95bc9d46711013adb11f692bcd915f559ce0
   commit_date: "2026-12-04 17:28:56"
@@ -31,9 +31,9 @@ dev_trailofbits:
   commit_date: "2026-12-10 13:01:04"
   sync_date: "2026-12-10 18:59:47"
 mattpocock:
-  commit: 26fa27ad68141638ee4bc87a99b37dbca79a13da
-  commit_date: "2026-12-11 13:49:46"
-  sync_date: "2026-12-12 06:03:07"
+  commit: 8497ce434abe59d36dc159ef47d46b4f84912c4f
+  commit_date: "2026-12-12 09:20:57"
+  sync_date: "2026-12-13 04:50:02"
 superpowers:
   commit: 522986dabe61efd8bee711a6ffe30df679cf6195
   commit_date: "2026-12-12 00:00:15"
