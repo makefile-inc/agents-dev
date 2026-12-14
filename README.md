@@ -234,6 +234,10 @@ Our final dev container images are built and maintained by us and already includ
    - Run **Dev Containers: Reopen in Container**.
    - VS Code will pull the pre-built image, mount `.devcontainer/.env`, and automatically configure Cline on container startup.
 
+**WARNING!** If you change `.devcontainer/.env` or sync new dev container you should re-run dev container via:
+- Press `Ctrl+Shift+P` (or `Cmd+Shift+P` on macOS).
+- Run **Dev Containers: Rebuild container** or **Dev Containers: Rebuild container without cache**.
+
 ### Step 7. Run Cline inside the dev container
 
 Once the container is running, `/pre-start.sh` has already initialized the Cline CLI configuration inside the container (`~/.cline`) using the variables from `.devcontainer/.env`.
