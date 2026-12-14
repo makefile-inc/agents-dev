@@ -570,8 +570,11 @@ ai/module/upgrade: ## Upgrade agents-dev module to latest tag in your project
 .devcontainer:
 	@mkdir -p "$(__DEV_CONTAINER_DIR)"
 
+.prompt-input.md:
+	@touch "$(CURDIR)/.prompt-input.md"
+
 ai/sync/dev-container: export GITIGNORES_WITH_REQUIRED_RULES = $(__INC_MK_AI_ROOT_DIR)/.gitignore
-ai/sync/dev-container: install/yq ai/module/upgrade common/git/check/gitignore .devcontainer ## Init/sync agents dev container in project
+ai/sync/dev-container: install/yq ai/module/upgrade common/git/check/gitignore .devcontainer .prompt-input.md ## Init/sync agents dev container in project
 	@##~ $(CURDIR)/.ai-agents.yaml - this file should prepared
 	@${INCLUDE_AGENTS} \
 	sett_file="$(__AI_SETTINGS_FILE)"; \

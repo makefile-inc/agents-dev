@@ -11,6 +11,7 @@ declare -a args=()
 
 while [[ $# -gt 0 ]]; do
     args+=("$1")
+    shift
 done
 
 prompt_file=".prompt-input.md"
