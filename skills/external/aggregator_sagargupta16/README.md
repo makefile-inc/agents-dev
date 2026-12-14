@@ -323,6 +323,7 @@ One skill per row. **Works with** names the agents a skill supports; `Any` means
 | [Anti-Defensive Writing](https://github.com/Kiterlin/anti-defensive-writing)       | Remove hedging and stacked disclaimers from academic and technical prose         | Claude Code, Codex                              |
 | [Arabic Writing Skill](https://github.com/a-khalid/arabic-writing-skill) | Arabic proofreading: spelling, grammar, punctuation, structure and rhetoric | Claude Code, Codex, Cursor, Gemini CLI, Copilot |
 | [ASO Skills](https://github.com/appeeky/aso-skills)                                | App Store Optimization skills for keywords, metadata and competitor analysis     | Claude Code, Cursor                             |
+| [ASOScan ASO Skills](https://github.com/ASOScan/aso-skills)                        | Complete App Store Optimization platform: keyword research, ranks and audits     | Claude Code, Codex, Cursor                      |
 | [avoid-ai-writing](https://github.com/conorbronsdon/avoid-ai-writing)              | Audits and rewrites text to remove AI writing patterns, with voice profiles      | Claude Code, Codex                              |
 | [Baoyu Skills](https://github.com/JimLiu/baoyu-skills)                             | Skills for illustrations, covers, slide decks, translation and social posts      | Claude Code, Codex                              |
 | [Beautify GitHub README](https://github.com/oil-oil/beautify-github-readme)        | Redesign repository READMEs so value, examples and install steps read clearly    | Claude Code, Codex                              |
@@ -399,6 +400,7 @@ One skill per row. **Works with** names the agents a skill supports; `Any` means
 | [Startup Skill](https://github.com/ferdinandobons/startup-skill)                                               | Market research, competitor analysis and planning skills for startup ideas       | Claude Code                                     |
 | [Video Fetcher to Markdown](https://github.com/JimmySadek/video-fetcher-to-markdown)                           | Turn video links into Obsidian-ready Markdown notes with transcripts             | Claude Code, Codex, Cursor, Gemini CLI          |
 | [YouTube Skills](https://github.com/ZeroPointRepo/youtube-skills)                                              | YouTube transcripts, video search, channel and playlist data for agents          | Claude Code, Codex, Cursor                      |
+| [YouTube Transcript](https://github.com/tubeagentkit/youtube-transcript-skills) | Fetch YouTube transcripts, search videos and browse channels and playlists | Claude Code, Codex, Cursor |
 
 ### Productivity
 
