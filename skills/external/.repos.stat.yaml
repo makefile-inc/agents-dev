@@ -31,9 +31,9 @@ dev_trailofbits:
   commit_date: "2026-12-10 13:01:04"
   sync_date: "2026-12-10 18:59:47"
 mattpocock:
-  commit: 8497ce434abe59d36dc159ef47d46b4f84912c4f
-  commit_date: "2026-12-12 09:20:57"
-  sync_date: "2026-12-13 04:50:02"
+  commit: dc4eb4d7e5e8c7a6720fb10d7823984ad11b49bf
+  commit_date: "2026-12-13 20:52:04"
+  sync_date: "2026-12-14 03:57:31"
 superpowers:
   commit: 522986dabe61efd8bee711a6ffe30df679cf6195
   commit_date: "2026-12-12 00:00:15"
