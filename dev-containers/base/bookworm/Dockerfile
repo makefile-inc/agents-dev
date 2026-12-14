@@ -29,5 +29,9 @@ RUN chmod 700 /apt-install.sh && \
 
 COPY ./.scripts/pre-start.sh /pre-start.sh
 COPY ./.scripts/init-base.sh /init-base.sh
+COPY ./.scripts/prompt-run.sh /usr/local/bin/prompt-run
 
-RUN chmod 700 /init-base.sh && /init-base.sh && rm -f /init-base.sh
+RUN chmod 700 /init-base.sh && \
+    /init-base.sh && \
+    rm -f /init-base.sh && \
+    chmod 555 /usr/local/bin/prompt-run

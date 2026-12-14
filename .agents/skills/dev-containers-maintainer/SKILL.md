@@ -20,28 +20,31 @@ You are adding or modifying dev container images under `dev-containers/` in `age
   - `apt-install.sh` — non-interactive `apt-get` wrapper with retries and cache cleanup.
   - `init-base.sh` — sets up non-root user/group, VS Code Server directories, passwordless `sudo` with `env_keep`, global `nvm` + `Node.js` + `cline` under `/usr/local/nvm` (symlinked into `/usr/local/bin`), and permissions on `/pre-start.sh`.
   - `pre-start.sh` — runtime container initialization script invoked via `postCreateCommand`.
-- `dev-containers/base/<base-name>/` — base OS/runtime images (`Dockerfile`, `VERSION`, optional `build-args.yaml`).
-- `dev-containers/final/<final-name>/` — project-ready images built on top of a base image (`Dockerfile`, `VERSION`, `.base_image_name`, optional `build-args.yaml`, `settings/devcontainer.json`, optional `settings/description.yaml`).
+  - `prompt-run.sh` — run `cline` command with prompt written in `.prompt-input.md`.
+- `dev-containers/base/<base-name>/` — base OS/runtime images (`Dockerfile`, `VERSION`, optional `build-args.yaml`, optional `labels.yaml`).
+- `dev-containers/final/<final-name>/` — project-ready images built on top of a base image (`Dockerfile`, `VERSION`, `.base_image_name`, optional `build-args.yaml`, optional `labels.yaml`, `settings/devcontainer.json`, optional `settings/description.yaml`).
 
 ## Adding or Updating a Base Image (`dev-containers/base/<name>/`)
 
 - Create or edit `dev-containers/base/<name>/Dockerfile`:
   - Define build args (`USERNAME`, `USER_UID`, `USER_GID`, `NODE_VERSION`) and persist them via `ENV` so downstream final images inherit them automatically.
   - Install base packages using `.scripts/apt-install.sh` (removing the script in the same `RUN` layer).
-  - Copy `.scripts/pre-start.sh` to `/pre-start.sh` and run `.scripts/init-base.sh` (removing `init-base.sh` in the same `RUN` layer) to configure the user, `nvm`, **Cline**, and `/pre-start.sh`.
+  - Copy `.scripts/pre-start.sh` to `/pre-start.sh` and run `.scripts/init-base.sh` (removing `init-base.sh` in the same `RUN` layer) to configure the user, `nvm`, **Cline**, and `/pre-start.sh` and copy `.scripts/prompt-run.sh` to `/usr/local/bin/prompt-run` (should `chmod 555 /usr/local/bin/prompt-run`).
 - Ensure **Cline** is installed in every base image so all downstream final images inherit a ready-to-use agent runtime.
 - Create or increment `dev-containers/base/<name>/VERSION`.
 - Optionally add `build-args.yaml` with `KEY: VALUE` pairs passed to `docker build`.
+- Optionally add `labels.yaml` with `KEY: VALUE` pairs attached as extra Docker image labels.
 
 ## Adding or Updating a Final Image (`dev-containers/final/<name>/`)
 
 - Create `.base_image_name` containing the exact directory name of the parent image from `dev-containers/base/` (passed automatically as `BASE_IMAGE` build arg).
 - Create or edit `Dockerfile`:
   - Start with `ARG BASE_IMAGE` and `FROM ${BASE_IMAGE}`.
-  - Do NOT re-install `cline`, `nvm`, or re-copy `/pre-start.sh` — they are inherited from the base image.
+  - Do NOT re-install `cline`, `nvm`, re-copy `/pre-start.sh` or re-copy `/usr/local/bin/prompt-run` — they are inherited from the base image.
   - Install language/tooling packages via `.scripts/apt-install.sh` (and remove `/apt-install.sh` in the same `RUN` layer).
   - Switch to the non-root user at the end with `USER ${USERNAME}` (inherited via `ENV` from the base image).
 - Create or increment `VERSION`.
+- Optionally add `labels.yaml` with `KEY: VALUE` pairs (for example, `go_version: "1.24.0"`); entries are attached as extra Docker image labels and automatically written to `settings/description.yaml` during `deploy`.
 - Create `settings/devcontainer.json` with these mandatory rules:
   - `postCreateCommand` MUST invoke `/pre-start.sh` (e.g., `"postCreateCommand": "/pre-start.sh"`), otherwise Cline settings will not be initialized.
   - `runArgs` MUST include `"--env-file", ".devcontainer/.env"` so API keys and secrets are passed into the container.

@@ -33,7 +33,7 @@ Checkout to target version:
 ```bash
 pushd .
 cd makefile-agents
-git fetch -a && git checkout v0.7.0
+git fetch -a && git checkout v0.8.0
 git submodule update --recursive --init 
 popd
 ```
@@ -78,7 +78,7 @@ export AGENTS_IS_NO_SUBMODULE=true
 to prevent fail sync operations.
 
 ```bash
-make common/git/submodule/upgrade SUBMODULE_DIR="makefile-agents" CHECKOUT_TO="v0.7.0"
+make common/git/submodule/upgrade SUBMODULE_DIR="makefile-agents" CHECKOUT_TO="v0.8.0"
 ```
 
 or to latest tag:
@@ -98,7 +98,7 @@ or manually:
 ```bash
 pushd .
 cd makefile-agents
-git fetch -a && git checkout v0.7.0
+git fetch -a && git checkout v0.8.0
 git submodule update --recursive
 popd
 ```
@@ -234,6 +234,10 @@ Our final dev container images are built and maintained by us and already includ
    - Run **Dev Containers: Reopen in Container**.
    - VS Code will pull the pre-built image, mount `.devcontainer/.env`, and automatically configure Cline on container startup.
 
+**WARNING!** If you change `.devcontainer/.env` or sync new dev container you should re-run dev container via:
+- Press `Ctrl+Shift+P` (or `Cmd+Shift+P` on macOS).
+- Run **Dev Containers: Rebuild container** or **Dev Containers: Rebuild container without cache**.
+
 ### Step 7. Run Cline inside the dev container
 
 Once the container is running, `/pre-start.sh` has already initialized the Cline CLI configuration inside the container (`~/.cline`) using the variables from `.devcontainer/.env`.
@@ -275,6 +279,11 @@ Open the integrated terminal inside VS Code (`Ctrl + ~` or **Terminal > New Term
   # Explicitly pin a specific skill or sub-suite
   cline -p "Follow @.agents/skills/brainstorming/SKILL.md to design a new caching layer for @src/"
   ```
+- Also you can use `cline` wrapper `prompt-run`. This wrapper:
+  - pass all arguments passed to `prompt-run` passed to cline
+  - if `.prompt-input.md` file is not empty pass prompt from `.prompt-input.md` as last cline arg
+
+  Need for write prompt in IDE, not in terminal.
 
 **WARNING: VS Code extension vs. CLI authentication & host isolation**
 - **Host `~/.cline` is NOT mounted:** By default, the dev container does **not** mount `~/.cline` from your host machine. The container uses its own isolated configuration initialized via `.devcontainer/.env` and `/pre-start.sh`, so your host credentials and global state remain untouched.
@@ -496,6 +505,7 @@ dev-containers/
 │   └── apt-install.sh          # Utils script for install apt packages with apt initialization and cleanup
 │   └── init-base.sh            # Initializes base images (install base apt packages, prepare directories, install node and cline)
 │   └── pre-start.sh            # Initializes Cline settings inside the container
+│   └── prompt-run.sh           # Cline wrapper to run cline cli with prompt from .prompt-input.md
 ├── base/                       # Base OS/runtime images
 │   ├── tags.yaml               # Auto-updated map of built base image tags
 │   └── <base-name>/
@@ -503,6 +513,7 @@ dev-containers/
 |       ├── .base_image_name    # Name of the base image for base image
 │       ├── VERSION             # Required image version (e.g., 0.1.0)
 │       └── build-args.yaml     # Optional build arguments
+│       └── labels.yaml         # Optional extra image labels (key: value)
 └── final/                      # Final project-ready images built on top of base images
     ├── tags.yaml               # Auto-updated map of built final image tags
     └── <final-name>/
@@ -510,6 +521,7 @@ dev-containers/
         ├── VERSION             # Required image version (e.g., 0.1.0)
         ├── .base_image_name    # Name of the base image directory from base/
         ├── build-args.yaml     # Optional build arguments
+        └── labels.yaml         # Optional extra image labels (key: value)
         └── settings/
             └── devcontainer.json # Dev container settings for run
             └── description.yaml  # Description with versions and none-hashed tags for observe current image 
@@ -522,6 +534,7 @@ We intentionally build our own base images so builds are reproducible and do not
 Requirements for every image under `dev-containers/base/<name>/`:
 - please set base image for base into file `.base_image_name`. This image passed as `BASE_IMAGE` build arg during build
 - prepare `build-args.yaml`, this file **should** contains `NODE_VERSION` arg, otherwise `init-base.sh` will fail.
+- **`labels.yaml` (optional):** YAML key-value map of extra image labels (for example, `go_version: "1.24.0"`). Its entries are added to the Docker image labels and copied into `settings/description.yaml` during deploy.
 - **`VERSION` file is required:** must contain a semantic version (e.g., `0.1.0`). Always increment `VERSION` when modifying the `Dockerfile` or scripts.
 - the base `Dockerfile` defines ENV variables: 
   - `USERNAME`
@@ -553,6 +566,8 @@ Requirements for every image under `dev-containers/final/<name>/`:
 - **`.base_image_name` file:** must contain the directory name of the parent image from `dev-containers/base/` (passed as `BASE_IMAGE` build arg during build).
 - **`VERSION` file is required:** always increment `VERSION` on any change.
 - **Shared `.scripts/` directory:** before `docker build`, the entire `dev-containers/.scripts/` directory is copied into the image build context so `Dockerfile` can copy and use scripts from `.scripts/` (such as `pre-start.sh`).
+- prepare `build-args.yaml` if final image needs additional docker build args
+- **`labels.yaml` (optional):** YAML key-value map of extra image labels (for example, `go_version: "1.24.0"`). Its entries are added to the Docker image labels and copied into `settings/description.yaml` during deploy.
 - **`settings/devcontainer.json`:** must be placed inside `<final-name>/settings/devcontainer.json`. The `image` field is populated automatically from `dev-containers/final/tags.yaml` when a user runs `make ai/sync/dev-container`.
 - `settings/description.yaml` - copies to `.devcontainer/description.yaml` when a user runs `make ai/sync/dev-container`
 - **Mandatory `devcontainer.json` settings:**

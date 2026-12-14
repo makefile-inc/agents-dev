@@ -12,6 +12,7 @@ __BASE_IMAGES_TAGS_BASENAME = tags.yaml
 __BASE_IMAGES_TAGS_FILE = $(__BASE_IMAGES_DIR)/$(__BASE_IMAGES_TAGS_BASENAME)
 
 __BUILD_ARGS_BASENAME = build-args.yaml
+__LABELS_BASENAME = labels.yaml
 __BASE_IMAGES_BASE_IMAGE_BASENAME = .base_image_name
 
 # INCLUDE_BUILD_BASE - add next sh functions:
@@ -53,7 +54,9 @@ __BASE_IMAGES_BASE_IMAGE_BASENAME = .base_image_name
 #            Required.
 #       $2 - name of destination associative array (declare -A) variable
 #            Required.
-#   build_dev_image - build (and optionally push) dev-container image and record result tag
+#   build_dev_image - build and optionally push a dev-container image
+#     Loads optional build-args.yaml and labels.yaml, attaches base and extra OCI labels,
+#     runs docker_build, and updates tags.yaml and settings/description.yam
 #     Copies helper scripts into build context, resolves build args and optional BASE_IMAGE tag, 
 #     populates OCI/custom labels, builds image via docker_build, and writes tag to tags.yaml 
 #     and metadata to settings/description.yaml when WRITE_TAGS is set.
@@ -81,11 +84,14 @@ ${INCLUDE_DOCKER_UTILS} \
 ${INCLUDE_YAML_UTILS} \
 function __get_base_labels() { \
 	local dest_dict_name="$$1"; \
-	local name="$$2"; \
-	local version="$$3"; \
-	local tag="$$4"; \
-	local base_image_tag="$${5:-}"; \
+	local extra_dict_name="$$2"; \
+	local full_dir="$$3"; \
+	local name="$$4"; \
+	local version="$$5"; \
+	local tag="$$6"; \
+	local base_image_tag="$${7:-}"; \
 	local -n __dest_labels="$$dest_dict_name"; \
+	local -n __extra_labels="$$extra_dict_name"; \
 	local author="Nikolay Mitrofanov <n.mitrofanow@gmail.com>"; \
 	local vendor="https://github.com/makefile-inc"; \
 	local desc="Dev container $$name for use AI-agents"; \
@@ -105,6 +111,17 @@ function __get_base_labels() { \
 	if [ -n "$$base_image_tag" ]; then \
 		__dest_labels["base_image_tag"]="$$base_image_tag"; \
 	fi; \
+	local labels_file="$${full_dir}/$(__LABELS_BASENAME)"; \
+	if [ -s "$$labels_file" ]; then \
+		if ! yaml_extract_key_val_from_file "$$labels_file" "$$extra_dict_name"; then \
+			echo_error "cannot extract extra labels from '$$labels_file'"; \
+			return 1; \
+		fi; \
+		for lbl_k in "$${!__extra_labels[@]}"; do \
+			__dest_labels["$$lbl_k"]="$${__extra_labels[$$lbl_k]}"; \
+		done; \
+	fi; \
+	return 0; \
 }; \
 function get_dir_path_from_dockerfile() { \
 	local docker_file="$$1"; \
@@ -269,7 +286,10 @@ function build_dev_image() { \
 		return 1; \
 	fi; \
 	local -A dest_labels=(); \
-	__get_base_labels "dest_labels" "$$name" "$$version" "$$tag" "$$base_image_not_hashed"; \
+	local -A extra_labels=(); \
+	if ! __get_base_labels "dest_labels" "extra_labels" "$$full_dir" "$$name" "$$version" "$$tag" "$$base_image_not_hashed"; then \
+		return 1; \
+	fi; \
 	local result_tag=""; \
 	if ! RES_TAG_DEST_VAR="result_tag" docker_build "$$tag" "__base_image_args" "dest_labels" "$$docker_file" "$$full_dir"; then \
 		echo_error "cannot build $$tp image '$$name'"; \
@@ -295,6 +315,9 @@ function build_dev_image() { \
 				echo '{}' > "$$desc_file"; \
 			fi; \
 			local -A desc_dict=(); \
+			for lbl_k in "$${!extra_labels[@]}"; do \
+				desc_dict["$$lbl_k"]="$${extra_labels[$$lbl_k]}"; \
+			done; \
 			desc_dict["base_image"]="$$base_image_not_hashed"; \
 			desc_dict["tag"]="$$tag"; \
 			desc_dict["hashed_tag"]="$$result_tag"; \

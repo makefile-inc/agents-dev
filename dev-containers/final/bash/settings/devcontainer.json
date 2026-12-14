@@ -19,5 +19,5 @@
   "mounts": [
     "source=cline-storage,target=/home/vscode/.vscode-server/data/User/globalStorage/saoudrizwan.claude-dev,type=volume"
   ],
-  "postCreateCommand": "sudo chown -R vscode:vscode /home/vscode/.vscode-server/data/User/globalStorage/saoudrizwan.claude-dev && /pre-start.sh"
+  "postCreateCommand": "/pre-start.sh"
 }
