@@ -28,8 +28,10 @@ You are adding or modifying dev container images under `dev-containers/` in `age
 
 - Create or edit `dev-containers/base/<name>/Dockerfile`:
   - Define build args (`USERNAME`, `USER_UID`, `USER_GID`, `NODE_VERSION`) and persist them via `ENV` so downstream final images inherit them automatically.
+  - Copy `VERSION` to `/VERSION` before all `RUN` command.
   - Install base packages using `.scripts/apt-install.sh` (removing the script in the same `RUN` layer).
   - Copy `.scripts/pre-start.sh` to `/pre-start.sh` and run `.scripts/init-base.sh` (removing `init-base.sh` in the same `RUN` layer) to configure the user, `nvm`, **Cline**, and `/pre-start.sh` and copy `.scripts/prompt-run.sh` to `/usr/local/bin/prompt-run` (should `chmod 555 /usr/local/bin/prompt-run`).
+  - `RUN` command with `/init-base.sh` run **should** contains `--mount=type=cache,target=/root/.npm` `RUN` argument.
 - Ensure **Cline** is installed in every base image so all downstream final images inherit a ready-to-use agent runtime.
 - Create or increment `dev-containers/base/<name>/VERSION`.
 - Optionally add `build-args.yaml` with `KEY: VALUE` pairs passed to `docker build`.
@@ -44,6 +46,7 @@ You are adding or modifying dev container images under `dev-containers/` in `age
   - Install language/tooling packages via `.scripts/apt-install.sh` (and remove `/apt-install.sh` in the same `RUN` layer).
   - Switch to the non-root user at the end with `USER ${USERNAME}` (inherited via `ENV` from the base image).
 - Create or increment `VERSION`.
+- Copy `VERSION` to `/VERSION` before all `RUN` command.
 - Optionally add `labels.yaml` with `KEY: VALUE` pairs (for example, `go_version: "1.24.0"`); entries are attached as extra Docker image labels and automatically written to `settings/description.yaml` during `deploy`.
 - Create `settings/devcontainer.json` with these mandatory rules:
   - `postCreateCommand` MUST invoke `/pre-start.sh` (e.g., `"postCreateCommand": "/pre-start.sh"`), otherwise Cline settings will not be initialized.
