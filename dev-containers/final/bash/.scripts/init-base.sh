@@ -72,6 +72,32 @@ export NVM_DIR="/usr/local/nvm"
 EOF
 chmod 0644 /etc/profile.d/nvm.sh
 
+# Add git aliases
+cat <<'EOF' > /etc/profile.d/099-git-aliases.sh
+alias h='history | grep -i'
+alias main-upg-git='git checkout main && git pull'
+alias only-new-branch-git='git checkout -b'
+alias new-branch-git='main-upg-git && only-new-branch-git'
+EOF
+chmod 0644 /etc/profile.d/099-git-aliases.sh
+
+# Add load /etc/profile.d/*.sh in /etc/bash.bashrc
+# Dev containers run in not bash login shell
+if ! grep -Fq '/etc/profile.d/*.sh' /etc/bash.bashrc 2>/dev/null; then
+  cat <<'EOF' >> /etc/bash.bashrc
+
+if [ -z "${_PROFILE_D_LOADED:-}" ] && [ -d /etc/profile.d ]; then
+  _PROFILE_D_LOADED=1
+  for f in /etc/profile.d/*.sh; do
+    if [ -r "$f" ]; then
+      . "$f"
+    fi
+  done
+  unset f
+fi
+EOF
+fi
+
 # prepare bins and scripts
 chmod 0555 /pre-start.sh
 if command -v fdfind >/dev/null 2>&1 && ! command -v fd >/dev/null 2>&1; then

@@ -33,7 +33,7 @@ Checkout to target version:
 ```bash
 pushd .
 cd makefile-agents
-git fetch -a && git checkout v0.9.0
+git fetch -a && git checkout v0.10.0
 git submodule update --recursive --init 
 popd
 ```
@@ -78,7 +78,7 @@ export AGENTS_IS_NO_SUBMODULE=true
 to prevent fail sync operations.
 
 ```bash
-make common/git/submodule/upgrade SUBMODULE_DIR="makefile-agents" CHECKOUT_TO="v0.9.0"
+make common/git/submodule/upgrade SUBMODULE_DIR="makefile-agents" CHECKOUT_TO="v0.10.0"
 ```
 
 or to latest tag:
@@ -98,7 +98,7 @@ or manually:
 ```bash
 pushd .
 cd makefile-agents
-git fetch -a && git checkout v0.9.0
+git fetch -a && git checkout v0.10.0
 git submodule update --recursive
 popd
 ```
@@ -533,7 +533,7 @@ We intentionally build our own base images so builds are reproducible and do not
 
 Requirements for every image under `dev-containers/base/<name>/`:
 - please set base image for base into file `.base_image_name`. This image passed as `BASE_IMAGE` build arg during build
-- prepare `build-args.yaml`, this file **should** contains `NODE_VERSION` arg, otherwise `init-base.sh` will fail.
+- prepare `build-args.yaml`, this file **should** contains `NODE_VERSION` arg and `CLINE_VERSION`, otherwise `init-base.sh` will fail.
 - **`labels.yaml` (optional):** YAML key-value map of extra image labels (for example, `go_version: "1.24.0"`). Its entries are added to the Docker image labels and copied into `settings/description.yaml` during deploy.
 - **`VERSION` file is required:** must contain a semantic version (e.g., `0.1.0`). Always increment `VERSION` when modifying the `Dockerfile` or scripts.
 - the base `Dockerfile` defines ENV variables: 
@@ -556,6 +556,8 @@ Requirements for every image under `dev-containers/base/<name>/`:
   `/init-base.sh`:
   - prepare `vscode` home.
   - install `Node.js` and `Cline` as root and link to `/usr/local/bin`
+- `RUN` docker command with run `/init-base.sh` should contains `--mount=type=cache,target=/root/.npm` `RUN` argument
+  for prevent save `npm` cache to image 
 - copies `.scripts/pre-start.sh` to `/pre-start.sh`
 
 #### Final
