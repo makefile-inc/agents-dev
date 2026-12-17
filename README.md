@@ -552,6 +552,8 @@ Requirements for every image under `dev-containers/base/<name>/`:
   - `ripgrep`
   - `fd-find`
   - `tree`
+  - `yq`
+  - `jq`
 - copies `.scripts/init-base.sh` to `/init-base.sh`, runs `/init-base.sh` and remove `/init-base.sh`
   `/init-base.sh`:
   - prepare `vscode` home.

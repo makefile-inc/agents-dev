@@ -25,6 +25,8 @@ RUN chmod 700 /apt-install.sh && \
         ripgrep \
         fd-find \
         tree \
+        yq \
+        jq \
     && rm -f /apt-install.sh
 
 COPY ./.scripts/pre-start.sh /pre-start.sh
