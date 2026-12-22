@@ -2,6 +2,32 @@
 
 Version headings below are documentation milestones. No git tag or GitHub release has been cut for any of them yet.
 
+## [0.6.1] - 2026-12-22
+
+### Changed
+
+- The list is titled "Awesome Agent Skills, Checked" in README.md, CONTRIBUTING.md, the banner, the social image and the site. Several larger lists are also called "awesome agent skills"; the checks are what sets this one apart. The repository name, site address, badge and install command stay the same.
+
+### Removed
+
+- `orca-starter`: its repository and its owner's account return 404 (#104).
+
+## [0.6.0] - 2026-12-22
+
+What the most-starred skill repositories do that this list did not. Of the five "awesome skills" repositories with the most stars, four can be installed from; this one could only be read, and most of its visitors were submitters (67 forks to 61 stars).
+
+### Added
+
+- `skills/find-agent-skill`: an installable skill that lets an agent search this list. `scripts/find.py` (standard library only) reads the published `skills.json` and ranks matches by task, agent and category. The skill has the agent show options, read the chosen skill's files and wait for a yes before installing anything.
+- An install command to copy on every site card that links to a GitHub repository, in `skills.json` as `install`. A URL with a character a shell gives a meaning to gets no command.
+- A landing page per agent (`/claude-code-skills/`) and per category (`/security-skills/`), each with its own title and description, plus `sitemap.xml`, canonical links and a social preview image (`site/social.png`).
+- "Just added" as a site sort and an `added` date in `skills.json`, read from README.md's git history, so `pages.yml` now checks out the full history.
+- A banner and two live images at the top of README.md, most starred and just added. The site build redraws both, so they need no commits here.
+
+### Changed
+
+- README.md opens with what a reader can do (install the finder, browse, submit). The rules every entry meets follow, unchanged.
+
 ## [0.5.1] - 2026-11-17
 
 ### Fixed

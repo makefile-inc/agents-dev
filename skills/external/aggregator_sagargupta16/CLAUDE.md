@@ -77,6 +77,9 @@ Ten workflows, the same names and behaviour as the sister list:
 - `scripts/star_check.py` -- the star ask and the star requirement
 - `scripts/gitref.py` -- the one safe `git show <ref>:<path>` and ref-shape guard for all three `--base-ref` scripts
 - `site/badge.svg` -- the "Listed in" badge, served from the Pages site
+- `skills/find-agent-skill/` -- the one skill this repo ships: `npx skills add Sagargupta16/awesome-skills` installs it, and its `scripts/find.py` searches the live `skills.json`. Renaming a `skills.json` field breaks installed copies, so add fields, never rename them
+- `site/banner.svg` -- README banner; `site/social.png` is a 1280x640 render of it, used as `og:image` and for the repo's Social preview setting (GitHub has no API for that upload)
+- `build_site.landing_pages()` -- one page per agent and category for search engines; `panels()` draws `most-starred.svg` and `just-added.svg`, which README.md embeds from the live site
 - `.github/ISSUE_TEMPLATE/add-skill.yml` -- the submission form; a test keeps its Category and Works with options equal to `validate.py`
 - `tests/` -- pytest suite for every script, plus drift guards for CONTRIBUTING's category table and the issue form
 
@@ -95,6 +98,7 @@ Ten workflows, the same names and behaviour as the sister list:
 - Fork PR workflow approval should be `first_time_contributors_new_to_github` (repo setting, not in version control). `star_check.py` approves held runs for a starred, list-only PR head it checked twice.
 - `renovate.json` extends `Sagargupta16/shared-workflows` and switches the pip manager off, because it bumps pins without regenerating the `--hash=` block. Bump `requirements-dev.in` and run its compile command instead.
 - No git tag or GitHub release exists for any CHANGELOG version.
+- `build_site.add_dates()` reads README.md's git history, so a shallow clone gives wrong "Just added" dates; `pages.yml` sets `fetch-depth: 0`.
 
 ## Repo-specific rules
 
