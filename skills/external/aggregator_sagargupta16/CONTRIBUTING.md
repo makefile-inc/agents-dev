@@ -1,4 +1,4 @@
-# Contributing to Awesome Agent Skills
+# Contributing to Awesome Agent Skills, Checked
 
 Thanks for wanting to add to this list. **Anyone can contribute, including your own project.** That is the normal way entries get here.
 

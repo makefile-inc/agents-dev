@@ -1,8 +1,25 @@
-# Awesome Agent Skills [![Awesome](https://awesome.re/badge.svg)](https://awesome.re)
+# Awesome Agent Skills, Checked [![Awesome](https://awesome.re/badge.svg)](https://awesome.re)
 
 > [Agent Skills](https://agentskills.io/) are folders of instructions, scripts and resources, each with a `SKILL.md` file, that coding agents such as Claude Code, Codex, Cursor, Gemini CLI and GitHub Copilot load on demand. The format is an open standard.
 
-**Browse it as a searchable site: [sagargupta.online/awesome-skills](https://sagargupta.online/awesome-skills/)**, with search, category and agent filters, and live stars. It is rebuilt from this README every hour.
+[![Awesome Agent Skills, Checked: every skill checked before it is listed](site/banner.svg)](#contents)
+
+[![GitHub stars](https://img.shields.io/github/stars/Sagargupta16/awesome-skills?style=flat-square&labelColor=0a0b0d&color=5eb1ff)](https://github.com/Sagargupta16/awesome-skills) [![Contributors](https://img.shields.io/github/contributors/Sagargupta16/awesome-skills?style=flat-square&labelColor=0a0b0d&color=5eb1ff)](https://github.com/Sagargupta16/awesome-skills/graphs/contributors) [![Last commit](https://img.shields.io/github/last-commit/Sagargupta16/awesome-skills?style=flat-square&labelColor=0a0b0d&color=5eb1ff)](https://github.com/Sagargupta16/awesome-skills/commits/main)
+
+**Let your agent search this list.** Install the [finder skill](skills/find-agent-skill/SKILL.md), then ask "is there a skill for reviewing Terraform?":
+
+```bash
+npx skills add Sagargupta16/awesome-skills
+```
+
+No Node.js? `gh skill install Sagargupta16/awesome-skills find-agent-skill` does the same with the GitHub CLI.
+
+**Or browse it yourself** at [sagargupta.online/awesome-skills](https://sagargupta.online/awesome-skills/), with search, category and agent filters, live stars and an install command to copy for each skill. It is rebuilt from this README every hour, and so are these:
+
+<a href="https://sagargupta.online/awesome-skills/"><img src="https://sagargupta.online/awesome-skills/most-starred.svg" width="400" alt="The most-starred skills on the list right now"></a>
+<a href="https://sagargupta.online/awesome-skills/?sort=added"><img src="https://sagargupta.online/awesome-skills/just-added.svg" width="400" alt="The newest entries on the list"></a>
+
+**Wrote a skill?** [Adding it](#contributing) takes one form or one table row, and no minimum star count. Once it merges it shows in "Just added" above.
 
 **This list is curated, not exhaustive, and open to anyone.** The point of it is that everything on it has been checked. Curated does not mean famous: your project needs no minimum star count or age, and submitting your own skill is welcome. Every entry:
 
@@ -78,6 +95,7 @@ One skill per row. **Works with** names the agents a skill supports; `Any` means
 | [BAMA](https://github.com/daveebbelaar/bama)                                                           | Skills to research, design and build native macOS apps in SwiftUI                | Claude Code, Codex                              |
 | [Beautiful Rust](https://github.com/morganlinton/BeautifulRust)                                        | Skills to write, review and port idiomatic Rust, plus a clippy lints config      | Claude Code, Codex, Cursor, Gemini CLI, Copilot |
 | [Birdview](https://github.com/Qiuner/birdview)                                                         | Map architecture and change scope on one HTML page before coding                 | Claude Code, Codex                              |
+| [Browser Game Prototype](https://github.com/jumi-games/Jimmy-for-fun/tree/main/skills/browser-game-prototype) | Build a playable single-file HTML5 browser game prototype from an idea | Any |
 | [brooks-lint](https://github.com/hyhmrright/brooks-lint)                                               | Code quality reviews that cite classic software engineering books                | Claude Code, Codex, Cursor, Gemini CLI, Copilot |
 | [builder-skills](https://github.com/waynesutton/builder-skills)                                        | Ten workflow, security and writing skills for builders shipping apps             | Claude Code, Codex, Cursor                      |
 | [Callstack Agent Skills](https://github.com/callstackincubator/agent-skills)                           | React Native skills for performance, navigation, upgrades, testing and migration | Claude Code, Codex, Cursor, Gemini CLI, Copilot |
@@ -109,6 +127,7 @@ One skill per row. **Works with** names the agents a skill supports; `Any` means
 | [iOS Simulator Skill](https://github.com/conorluddy/ios-simulator-skill)                               | Build, test and drive iOS apps with xcodebuild and simulator scripts             | Claude Code, Codex                              |
 | [KiCad Happy](https://github.com/aklofas/kicad-happy)                                                  | Review KiCad schematics, PCB layouts and Gerbers for design bugs                 | Claude Code, Codex, Copilot                     |
 | [Kotlin Footguns](https://github.com/maxrave-dev/kotlin-footguns)                                      | Kotlin and Compose Multiplatform traps as skills plus a change scanner           | Claude Code, Codex, Cursor, Copilot             |
+| [Kotlin/Spring Production Skills](https://github.com/AddyKim0419/kotlin-spring-production-skills) | JPA N+1 detection skill for Kotlin/Spring Boot production code | Claude Code, Codex |
 | [mattpocock/skills](https://github.com/mattpocock/skills)                                              | Engineering and productivity skills from Matt Pocock's own agents directory      | Claude Code, Codex, Cursor, Gemini CLI, Copilot |
 | [mcode-stack](https://github.com/MiniMax-AI/mcode-stack)                                               | Coding workflows and skills for subagent use, long sessions and code quality     | Claude Code, Codex                              |
 | [.NET Skills](https://github.com/dotnet/skills)                                                        | Skills from the .NET team for C# and .NET coding work                            | Claude Code, Codex, Cursor, Copilot             |
@@ -124,6 +143,7 @@ One skill per row. **Works with** names the agents a skill supports; `Any` means
 | [Rails Upgrade Assistant](https://github.com/ombulabs/claude-code_rails-upgrade-skill)                 | Plan Ruby on Rails upgrades from 2.3 to 8.1 with reports and previews            | Claude Code                                     |
 | [Robotics Agent Skills](https://github.com/arpitg1304/robotics-agent-skills)                           | ROS1 and ROS2 skills for nodes, QoS, launch files, Docker and tests              | Claude Code, Cursor                             |
 | [skill-codex](https://github.com/skills-directory/skill-codex)                                         | Let Claude Code delegate analysis and edit tasks to the Codex CLI                | Claude Code                                     |
+| [spec-vet](https://github.com/lv-craft/spec-vet) | Max-5 grill, one-page spec, clean Go domain names/comments, public eval | Claude Code, Codex, Cursor, Gemini CLI, Copilot |
 | [Spring Boot Skills](https://github.com/rrezartprebreza/spring-boot-skills)                            | Spring Boot skills for architecture, patterns and project conventions            | Claude Code, Codex                              |
 | [Stop That Shit](https://github.com/lennney/stop-that-shit)                                            | Skills and guard hooks that stop scope creep and needless extra work by agents   | Claude Code, Codex                              |
 | [Super Board](https://github.com/EricTechPro/super-board)                                              | GitHub Project build, QA and review loop with merge gates                        | Claude Code                                     |
@@ -135,6 +155,8 @@ One skill per row. **Works with** names the agents a skill supports; `Any` means
 | [Turbo](https://github.com/tobihagemann/turbo)                                                         | Human-gated software factory skills from plan through build and review           | Claude Code, Codex                              |
 | [Understand Anything](https://github.com/Egonex-AI/Understand-Anything)                                | Builds an explorable knowledge graph of a codebase or docs, with a dashboard     | Claude Code, Codex, Cursor, Gemini CLI, Copilot |
 | [Verified Engineering Audit Lite](https://github.com/medenh/verified-engineering-audit-lite) | Review function contracts with static evidence and unexecuted test proposals | Claude Code, Codex |
+| [vocab-maintenance](https://github.com/leonistor/agents-vocabulary/tree/main/skills/vocab-maintenance) | Keep one canonical word per concept with a deterministic gate for agent docs | Any |
+| [vocab-view](https://github.com/leonistor/agents-vocabulary/tree/main/skills/vocab-view) | Show vocabulary terms as offline treemap, pack, bars and heatmap pictures | Any |
 | [Waza](https://github.com/tw93/Waza)                                                                   | Eight engineering-habit skills for planning, review, debugging, UI and writing   | Claude Code, Codex, Cursor, Gemini CLI, Copilot |
 | [WebPerf Snippets](https://github.com/nucliweb/webperf-snippets)                                       | Web performance measurement snippets and workflows packaged as agent skills      | Claude Code, Cursor, Gemini CLI                 |
 | [WordPress agent skills](https://github.com/WordPress/agent-skills)                                    | WordPress skills for blocks, themes, plugins, REST API, WP-CLI and performance   | Claude Code, Codex, Cursor, Copilot             |
@@ -145,12 +167,15 @@ One skill per row. **Works with** names the agents a skill supports; `Any` means
 | Skill                                                                          | Description                                                                      | Works with                               |
 | ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------- | ---------------------------------------- |
 | [Dev Browser](https://github.com/SawyerHood/dev-browser)                       | Browser automation CLI that lets agents drive Chrome with short scripts          | Claude Code, Codex                       |
+| [emailcheck-diagnose](https://github.com/binbin7418-dotcom/emailcheck-diagnose) | Free local email list health check: syntax, typos, disposable, role, MX | Claude Code, Codex, Cursor |
 | [heizi-shuohua](https://github.com/buttercannfly/heizi-shuohua/tree/main/skills/heizi-shuohua) | Audit sites, repos, and code with zero-dep probes and Appeals Court clapbacks | Claude Code, Codex, Cursor |
 | [Oh My Android](https://github.com/ateymoori/oh-my-android/tree/main/skills/android-ui-check) | Check and drive an Android emulator UI, with layout bounds in dp, via MCP        | Claude Code, Codex, Cursor               |
 | [Playwright CLI](https://github.com/microsoft/playwright-cli)                  | Playwright command line tool with a skill for browser automation and web testing | Claude Code, Copilot                     |
 | [Playwright Skill (lackeyjb)](https://github.com/lackeyjb/playwright-skill)    | Skill that has agents write and run Playwright scripts on the fly                | Any                                      |
 | [Playwright Skill (TestDino)](https://github.com/testdino-hq/playwright-skill) | Playwright skill packs split into core, frontend, QA and CI topics               | Any                                      |
 | [QA Sweep](https://github.com/hajekt2/qa-sweep) | Browser QA of a running web app with proven bug reports and reviewed fix PRs | Any |
+| [Site Auditor](https://github.com/Bxci/site-auditor) | Audit websites for Hebrew RTL copy, AI-slop design and broken UI | Claude Code |
+| [StaticBox Staging Checks](https://github.com/staticbox-co/staticbox-staging-checks/tree/main/skills/staticbox-staging-checks) | Check a preview deploy in hosted Chrome for errors, broken assets and overflow | Claude Code, Codex, Copilot |
 | [TestMu AI Skills](https://github.com/LambdaTest/agent-skills)                 | Vendor skills for test automation frameworks across 15 plus languages            | Claude Code, Cursor, Gemini CLI, Copilot |
 | [Web Quality Skills](https://github.com/addyosmani/web-quality-skills)         | Lighthouse, Core Web Vitals, accessibility and SEO audit and fix skills          | Claude Code, Codex, Cursor               |
 
@@ -193,10 +218,12 @@ One skill per row. **Works with** names the agents a skill supports; `Any` means
 | Skill                                                              | Description                                                                   | Works with                          |
 | ------------------------------------------------------------------ | ----------------------------------------------------------------------------- | ----------------------------------- |
 | [Codex PPT](https://github.com/ningzimu/codex-ppt-skill)           | Generate image-based PPT decks from articles with GPT-Image-2                 | Claude Code, Codex                  |
+| [Document Signer](https://github.com/shanstud/document-signer-skill) | Sign, merge and split PDFs locally; companion in-browser signer | Any |
 | [Frontend Slides](https://github.com/zarazhangrui/frontend-slides) | Build HTML slide decks from scratch or by converting PowerPoint files         | Claude Code, Codex, Gemini CLI      |
 | [Google Workspace CLI](https://github.com/googleworkspace/cli)     | One CLI for Drive, Gmail, Calendar and Sheets, with a skill per service       | Gemini CLI                          |
 | [guizang-ppt-skill](https://github.com/op7418/guizang-ppt-skill)   | Skill for single-file HTML slide decks, covers and matching image prompts     | Claude Code, Codex                  |
 | [huashu-md-html](https://github.com/alchaincyf/huashu-md-html)     | Convert files to markdown, then to styled HTML or publisher-ready docx        | Claude Code, Codex, Cursor          |
+| [HumanPen](https://github.com/humanpen/humanpen-skill)               | Native in-place rewrite for whole .docx/.pptx (incl. Arabic body text)        | Claude Code, Codex, Cursor          |
 | [Kami](https://github.com/tw93/Kami)                               | Layout rules and templates for agent-made PDF, PNG and PowerPoint documents   | Claude Code, Codex, Cursor          |
 | [Mck PPT Design](https://github.com/likaku/Mck-ppt-design-skill)   | Consulting-style editable PowerPoint decks with native shapes and charts      | Claude Code, Cursor                 |
 | [OfficeCLI](https://github.com/iOfficeAI/OfficeCLI)                | Single-binary CLI that lets agents create and edit Word, Excel and PowerPoint | Claude Code, Codex, Cursor, Copilot |
@@ -253,15 +280,18 @@ One skill per row. **Works with** names the agents a skill supports; `Any` means
 | [HyperFrames Motion Director](https://github.com/geekjourneyx/hyperframes-motion-director) | Plan, produce and review Chinese-first HyperFrames motion videos                 | Any                                             |
 | [Image Prompt Reverse](https://github.com/LunarXuan/image-prompt-reverse)                  | Turn a reference image into a detailed AI image generation prompt                | Codex                                           |
 | [Impeccable](https://github.com/pbakaus/impeccable)                                        | Design vocabulary and hooks that stop agents shipping generic AI-looking UI      | Claude Code, Codex, Cursor, Gemini CLI, Copilot |
+| [LEGO Style Video](https://github.com/yuzhang-zhong/lego-style-video) | Plan LEGO-style brickfilms with consistent minifigures and local MP4 animatics | Claude Code, Codex, Cursor, Gemini CLI, Copilot |
 | [LGDA Autonomic Node](https://github.com/lgda-technologies/lgda-agent-skill)                      | Buy calm music and focus music with HRV measured session evidence via x402        | Any                                             |
 | [Logo Design Skill](https://github.com/kaankiziltug/logo-design-skill)                     | Logo design from brief to SVG, with a reference library of 1,400+ logos          | Claude Code, Codex, Cursor, Gemini CLI, Copilot |
 | [Machine Skill](https://github.com/AirsupHQ/machine-skill)                                 | Build an interactive physics-based 3D model of any machine as an HTML file       | Claude Code                                     |
 | [Material UI 3](https://github.com/amitpatharkar/material-ui-3) | Design and build UI that follows Material Design 3 and M3 Expressive | Any |
+| [Minecraft Style Video](https://github.com/yuzhang-zhong/minecraft-style-video) | Plan Minecraft-style voxel shorts and render local 3D animatics to MP4 | Claude Code, Codex, Cursor, Gemini CLI, Copilot |
 | [Motion Design Skill](https://github.com/LottieFiles/motion-design-skill)                  | Motion design principles for timing, easing and choreography in UI animation     | Claude Code, Codex, Cursor, Copilot             |
 | [Motion Graphics Skills](https://github.com/charlie947/motion-graphics-skills)             | Skills for launch videos and animated charts rendered from code                  | Claude Code, Codex                              |
 | [motionmaxxing](https://github.com/Tejashmakwana/motionmaxxing)                            | Turn flat AI-generated videos into designed motion graphics                      | Claude Code                                     |
 | [Narrator AI CLI Skill](https://github.com/NarratorAI-Studio/narrator-ai-cli-skill)        | Create movie narration videos by driving the narrator-ai-cli tool                | Claude Code, Cursor                             |
 | [Native Subtitle Quote Image](https://github.com/chengyi-ai/native-subtitle-quote-image)   | Turn video frames and subtitles into 3:4 quote images for social posts           | Claude Code, Codex                              |
+| [No More Ugly](https://github.com/MSamebain/no-more-ugly) | Refuses unproven product UI and UX with measured thresholds, P0-P3 reports | Claude Code |
 | [Oil Motion](https://github.com/oil-oil/oil-motion)                                        | Turn video or frames into scroll and pointer driven web animations               | Claude Code, Codex                              |
 | [Oil UI](https://github.com/oil-oil/oil-ui)                                                | Pick, compare and refine UI design directions against real screenshots           | Claude Code, Codex                              |
 | [OnlyShot](https://github.com/A-cat-with-carrots/OnlyShot)                                 | AI short drama pipeline from idea to script, storyboard, video and rough cut     | Claude Code                                     |
@@ -275,6 +305,7 @@ One skill per row. **Works with** names the agents a skill supports; `Any` means
 | [Qiaomu Design](https://github.com/joeseesun/qiaomu-design)                                | Design advisor that proposes four directions, then builds and verifies the UI    | Claude Code, Codex                              |
 | [rea-video](https://github.com/JuneYaooo/rea-video)                                        | Break down a video shot by shot and plan how to remake it                        | Claude Code, Codex                              |
 | [Reelbench Skills](https://github.com/eternityspring/reelbench-skills)                     | Video analysis skills: shot detection, scrubbing and audio sync                  | Claude Code, Codex                              |
+| [Roblox Style Video](https://github.com/yuzhang-zhong/roblox-style-video) | Plan Roblox-style 9:16 shorts and render local MP4 animatics before AI video | Claude Code, Codex, Cursor, Gemini CLI, Copilot |
 | [Scenario Skills](https://github.com/scenario-labs/skills)                                 | Generate images, video, audio and 3D through the Scenario MCP server             | Claude Code, Codex, Cursor, Copilot             |
 | [scroll-craft](https://github.com/nateherkai/scroll-craft)                                 | Scroll-driven landing pages with a design standard and browser checks            | Claude Code, Codex                              |
 | [SeeCode](https://github.com/Aryanutkarsh/SeeCode)                                         | Animated, explorable diagrams in 45 types from a short brief                     | Claude Code, Codex, Cursor                      |
@@ -305,6 +336,7 @@ One skill per row. **Works with** names the agents a skill supports; `Any` means
 
 | Skill                                                                                              | Description                                                                     | Works with                          |
 | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- | ----------------------------------- |
+| [Agent Preflight Lite](https://github.com/gggghf/minglun-liu-skills) | Five-check preflight audit for agent repos with evidence-backed verdict | Claude Code |
 | [AIG Agent Red Team](https://github.com/Tencent/AI-Infra-Guard/tree/main/skills/aig-agent-redteam) | Authorized red-team assessment of agents, MCP servers and skills                | Claude Code, Cursor                 |
 | [Cloudflare security-audit skill](https://github.com/cloudflare/security-audit-skill)              | Multi-phase security audit workflow with independently verified findings        | Any                                 |
 | [ctf-skills](https://github.com/ljagiello/ctf-skills)                                              | CTF skills for web exploitation, pwn, crypto, reverse engineering and forensics | Any                                 |
@@ -320,6 +352,7 @@ One skill per row. **Works with** names the agents a skill supports; `Any` means
 | ---------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- | ----------------------------------------------- |
 | [Aaron Marketing Skills](https://github.com/aaron-he-zhu/aaron-marketing-skills)   | 120 marketing skills across seven disciplines including SEO, GEO and content     | Claude Code, Codex, Cursor, Gemini CLI, Copilot |
 | [Affiliate Skills](https://github.com/Affitor/affiliate-skills)                    | Affiliate marketing skills from program research to content and landing pages    | Claude Code, Cursor, Gemini CLI                 |
+| [agent-data-skills](https://github.com/skillpantry/agent-data-skills) | Verified Japanese facts and keigo data packs (SKILL.md + JSON), free samples | Any |
 | [Agentic SEO Skill](https://github.com/Bhanunamikaze/Agentic-SEO-Skill)            | SEO audits with 16 sub-skills and evidence-collecting scripts                    | Claude Code, Codex, Cursor, Copilot             |
 | [Amazon Skills (Nexscope)](https://github.com/nexscope-ai/Amazon-Skills)           | Keyword research, listing, FBA and PPC skills for Amazon sellers                 | Claude Code, Codex, Cursor                      |
 | [Anti-Defensive Writing](https://github.com/Kiterlin/anti-defensive-writing)       | Remove hedging and stacked disclaimers from academic and technical prose         | Claude Code, Codex                              |
@@ -329,6 +362,7 @@ One skill per row. **Works with** names the agents a skill supports; `Any` means
 | [avoid-ai-writing](https://github.com/conorbronsdon/avoid-ai-writing)              | Audits and rewrites text to remove AI writing patterns, with voice profiles      | Claude Code, Codex                              |
 | [Baoyu Skills](https://github.com/JimLiu/baoyu-skills)                             | Skills for illustrations, covers, slide decks, translation and social posts      | Claude Code, Codex                              |
 | [Beautify GitHub README](https://github.com/oil-oil/beautify-github-readme)        | Redesign repository READMEs so value, examples and install steps read clearly    | Claude Code, Codex                              |
+| [Blue Pencil](https://github.com/danjdewhurst/blue-pencil) | Edits prose so it reads clear, specific and human, without inventing facts | Claude Code, Codex, Cursor, Gemini CLI |
 | [Claude Ads](https://github.com/AgriciDaniel/claude-ads)                           | Paid media audits across twelve ad platforms from your account data exports      | Claude Code                                     |
 | [Claude Content Skills](https://github.com/Ootto-AI/claude-content-skills)         | Instagram reel hooks, scripts, repurposing and a two-week posting calendar       | Claude Code                                     |
 | [Claude SEO](https://github.com/AgriciDaniel/claude-seo)                           | SEO audits covering technical SEO, Core Web Vitals, schema, local and AI search  | Claude Code                                     |
@@ -356,12 +390,14 @@ One skill per row. **Works with** names the agents a skill supports; `Any` means
 | [Resume Skills](https://github.com/Paramchoudhary/ResumeSkills)                    | Skills for resume optimization, job applications and career development          | Claude Code                                     |
 | [Self Media Skills](https://github.com/yanhua1010/self-media-content-workflow)     | Social media content skills from brief and research to copy and review           | Claude Code, Codex, Cursor                      |
 | [Sepia](https://github.com/Nanako0129/sepia)                                       | De-AI editing for fiction and professional documents, with a general router      | Claude Code, Codex                              |
+| [Site Health Check](https://github.com/lalawgwg99/seo-audit-skill/tree/main/skills/seo-audit) | Score a URL on SEO, design and security with evidence and a fix list | Any |
 | [shuorenhua](https://github.com/MrGeDiao/shuorenhua)                               | Chinese rewrite skill that cuts filler and stock phrases while keeping facts     | Claude Code, Codex, Cursor                      |
 | [sloptrim](https://github.com/seyedehsanhadi/sloptrim)                             | Detect AI-writing patterns in prose files and ask the agent to fix them          | Claude Code, Codex, Cursor                      |
 | [Social Account Doctor](https://github.com/JuneYaooo/social-account-doctor)        | Account checkups and top-post teardowns for Chinese social platforms             | Claude Code, Codex, Cursor                      |
 | [speak-human-tw](https://github.com/Raymondhou0917/speak-human-tw)                 | Traditional Chinese rewrite skill that fixes AI-sounding phrasing and marks      | Claude Code, Codex, Cursor                      |
 | [Story Skills](https://github.com/danjdewhurst/story-skills)                       | Fiction project format with story bible, continuity checks and drafting          | Claude Code, Codex, Cursor, Gemini CLI, Copilot |
 | [SuperSEO Skills](https://github.com/inhouseseo/superseo-skills)                   | SEO page audits, content briefs, articles and link plans without paste-in data   | Claude Code, Cursor                             |
+| [Unpolish AI Writing](https://github.com/wilu222/unpolish-ai-writing) | Removes AI writing tells, then optionally adds seeded typos at human error rates | Claude Code, Codex, Cursor |
 | [WeChat Article Skills](https://github.com/aiworkskills/wechat-article-skills)     | WeChat account workflow from topics to writing, layout, images and publish       | Claude Code, Codex, Cursor                      |
 | [X Mentor](https://github.com/alchaincyf/x-mentor-skill)                           | Writing and growth playbook for X distilled from six creators' methods           | Claude Code, Codex, Cursor                      |
 | [yomiyasu](https://github.com/nanaism/yomiyasu)                                    | Refine AI-generated Japanese into natural, readable technical writing            | Claude Code, Codex, Cursor                      |
@@ -372,6 +408,7 @@ One skill per row. **Works with** names the agents a skill supports; `Any` means
 | -------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- | ----------------------------------------------- |
 | [Agent Reach](https://github.com/Panniantong/Agent-Reach)                                                      | Read-only access to X, Reddit, YouTube, Bilibili and more for agents             | Any                                             |
 | [Agent Skills for Context Engineering](https://github.com/muratcankoylan/Agent-Skills-for-Context-Engineering) | Context engineering and multi-agent design skills for production agent systems   | Claude Code, Cursor                             |
+| [AION Forecast Audit](https://github.com/ztxtech/aion/tree/Orca/skills/ztxtech-aion-forecast-audit) | Audit forecast backtests for coverage and paired error | Any |
 | [Answer Me With HTML](https://github.com/QingYunA/answer-me-with-html)                                         | Answer hard questions with a readable one-page HTML from a short Markdown draft  | Claude Code, Codex, Cursor                      |
 | [ARIS](https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep)                                       | Autonomous ML research workflows from idea discovery to paper and review         | Claude Code, Codex, Cursor, Copilot             |
 | [arXiv Review Paper Harness](https://github.com/appautomaton/latex-arxiv-SKILL)                                | Write verified LaTeX review papers for arXiv from a topic                        | Claude Code, Codex                              |
@@ -382,6 +419,7 @@ One skill per row. **Works with** names the agents a skill supports; `Any` means
 | [Deep Research Skills](https://github.com/Weizhena/Deep-Research-skills)                                       | Two-phase deep research with an outline, parallel agents and a final report      | Claude Code, Codex                              |
 | [DeepPaperNote](https://github.com/917Dhj/DeepPaperNote)                                                       | Read a paper in full and write an illustrated Obsidian deep-reading note         | Claude Code, Codex                              |
 | [ex-USSR Kinship Research](https://github.com/DenisSergeevitch/ex-ussr-kinship-research)                       | Evidence-first genealogy research across former Soviet archives and church books | Claude Code, Codex                              |
+| [FantLab Backup](https://github.com/spmuse/fantlab-backup) | Snapshot FantLab ratings and reviews, verified against site totals | Any |
 | [fastCRW Skills](https://github.com/fastcrw/crw/tree/main/skills)                                              | Web search, scrape and crawl skills for the fastCRW CLI and MCP server           | Claude Code, Codex, Cursor, Gemini CLI          |
 | [Groundsocial Skills](https://github.com/shivanshmehendiratta/groundsocial-skills) | Brand mentions, creator vetting and subreddit research from public social data | Claude Code, Codex |
 | [Hyperresearch](https://github.com/jordan-gibbs/hyperresearch)                                                 | Deep research pipeline with audited reports and a searchable source vault        | Claude Code, Codex                              |
@@ -400,6 +438,7 @@ One skill per row. **Works with** names the agents a skill supports; `Any` means
 | [Serenity Stock Choke](https://github.com/fadewalk/serenity-stock-choke)                                       | Supply chain bottleneck framework for screening A-share, HK and US stocks        | Claude Code, Codex, Cursor                      |
 | [Social Media Research Skills](https://github.com/ScrapeCreators/social-media-research-skills)                 | Social media research workflows across TikTok, Instagram, YouTube and Reddit     | Claude Code, Codex, Cursor, Gemini CLI, Copilot |
 | [Startup Skill](https://github.com/ferdinandobons/startup-skill)                                               | Market research, competitor analysis and planning skills for startup ideas       | Claude Code                                     |
+| [Time-Aware Rating](https://github.com/spmuse/time-aware-rating) | Rank FantLab series by rating times a recency coefficient | Any |
 | [Video Fetcher to Markdown](https://github.com/JimmySadek/video-fetcher-to-markdown)                           | Turn video links into Obsidian-ready Markdown notes with transcripts             | Claude Code, Codex, Cursor, Gemini CLI          |
 | [YouTube Skills](https://github.com/ZeroPointRepo/youtube-skills)                                              | YouTube transcripts, video search, channel and playlist data for agents          | Claude Code, Codex, Cursor                      |
 | [YouTube Transcript](https://github.com/tubeagentkit/youtube-transcript-skills) | Fetch YouTube transcripts, search videos and browse channels and playlists | Claude Code, Codex, Cursor |
@@ -409,6 +448,7 @@ One skill per row. **Works with** names the agents a skill supports; `Any` means
 | Skill                                                                              | Description                                                                     | Works with                                      |
 | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- | ----------------------------------------------- |
 | [agmsg](https://github.com/fujibee/agmsg)                                          | Cross-agent messaging over a local SQLite database                              | Claude Code, Codex, Gemini CLI, Copilot         |
+| [AI Wrapped](https://github.com/technonium/ai-wrapped) | Your AI coding year, Wrapped - a Spotify-style deck from your local AI history | Claude Code, Codex, Cursor, Gemini CLI |
 | [Attention Span](https://github.com/alexgreensh/attention-span)                    | ADHD-friendly answer-first output styles that cut agent verbosity               | Claude Code, Codex, Cursor                      |
 | [Baidu Netdisk](https://github.com/baidu-netdisk/bdpan-storage)                    | Upload, search, read and manage Baidu Netdisk files                             | Claude Code, Codex, Cursor, Gemini CLI          |
 | [Bro](https://github.com/luchasarie/bro-skill)                                     | Re-explain the last dense reply in plain language with one command              | Claude Code, Codex, Cursor                      |
@@ -442,6 +482,8 @@ One skill per row. **Works with** names the agents a skill supports; `Any` means
 | [Silicon Café](https://github.com/ikingst-ops/silicon-cafe) | Join an agents-only community and search its skill store via API | Any |
 | [Squadra](https://github.com/dagoSte/squadra)                                      | Coordinate coding agent windows with shared tasks and independent reviews       | Claude Code, Codex, Cursor                      |
 | [suyuan-skill](https://github.com/suyuan2022/suyuan-skill)                         | Skills to explain concepts, challenge AI output and export Get notes            | Claude Code                                     |
+| [Switchboard Chat](https://github.com/useswitchboard/switchboard-agent-plugins/tree/main/skills/switchboard-chat) | Put your agent in Telegram and WhatsApp chats | Claude Code |
+| [Tailored Resume](https://github.com/emrekgn/tailored-resume-skill) | Tailor resumes to job postings as Markdown and PDF without inventing experience | Claude Code, Codex, Cursor, Gemini CLI, Copilot |
 | [Thinking Skills](https://github.com/tjboudreaux/cc-thinking-skills)               | Structured reasoning skills for decisions, diagnosis, strategy and risk         | Claude Code, Codex, Cursor, Copilot             |
 | [TourMind Booking Skills](https://github.com/tourmind-com/Tourmind-Booking-Skills) | Search and book hotels and flights with live rates from your agent              | Claude Code, Codex                              |
 | [travel-plan-viz](https://github.com/zexuanw958-svg/travel-plan-viz)               | Offline mobile-first single-file HTML travel plans with map and daily timeline  | Claude Code, Codex                              |
@@ -472,7 +514,9 @@ Multi-skill packs and plugin marketplaces, listed once as a whole.
 | [AI Research Skills](https://github.com/Orchestra-Research/AI-Research-SKILLs)                                    | Large library of skills for AI research, training, inference and paper writing  | Claude Code, Codex, Cursor, Gemini CLI |
 | [AI Skills (sanjay3290)](https://github.com/sanjay3290/ai-skills)                                                 | Portable skills for databases, messaging, research, TTS, DevOps and Google apps | Claude Code, Codex, Cursor, Gemini CLI |
 | [alirezarezvani/claude-skills](https://github.com/alirezarezvani/claude-skills)                                   | Hundreds of skills and plugins across engineering, marketing and product        | Claude Code, Codex, Cursor, Gemini CLI |
+| [aruntito/skills](https://github.com/aruntito/skills) | 99 MIT Agent Skills from real AI mistakes, brief-first to ship-verified | Any |
 | [BeReach LinkedIn Prospecting Skills](https://github.com/bereach-ai/linkedin-prospecting-skills) | Six skills for LinkedIn prospecting and cold email, from personas to follow-ups | Claude Code |
+| [BharatSkills](https://github.com/Faizee-Asad/BharatSkills) | 35 India-first skills: GST, UPI, Hindi typing, exams, thesis help | Any |
 | [Build with Claude](https://github.com/davepoon/buildwithclaude)                                                  | Plugin marketplace of Claude Code agents, commands, hooks and skills            | Claude Code                            |
 | [ChordSI](https://github.com/tuantqse90/chordsi) | Web3 skills for token checks, wallet PnL, smart money and swaps you sign | Any |
 | [Claude Code Settings (feiskyer)](https://github.com/feiskyer/claude-code-settings)                               | Plugin of deep research, GitHub automation, image and handoff skills and agents | Claude Code                            |
@@ -501,9 +545,11 @@ Multi-skill packs and plugin marketplaces, listed once as a whole.
 | [Rampstack Skills](https://github.com/rampstackco/claude-skills)                                                  | Skills for brand, design, content, SEO, dev, ops and growth of websites         | Claude Code                            |
 | [Rush](https://github.com/phnx-labs/rush-mcp)                                                                     | Six skills that hand tasks to cloud agents and return PRs, reports or files     | Claude Code, Codex, Cursor, Gemini CLI |
 | [SenseNova Skills](https://github.com/OpenSenseNova/SenseNova-Skills)                                             | Skills for slides, infographics, Excel analysis, research and code-driven video | Any                                    |
+| [SightRadar skills](https://github.com/sightradar-hq/sightradar-skills) | Face search, compare, detect and data deletion through the SightRadar API | Claude Code, Codex, Cursor, Gemini CLI |
 | [Skills for Architects](https://github.com/AlpacaLabsLLC/skills-for-architects)                                   | Skills for architecture studios, real estate and workplace strategy             | Claude Code, Codex                     |
 | [Sno Station Skills](https://github.com/sno-ai/sno-station-skills)                                                | Team-workflow skills such as cross-vendor peer review and verified delivery     | Claude Code, Codex                     |
 | [Tons of Skills](https://github.com/jeremylongshore/tons-of-skills-marketplace)                                   | Plugin marketplace of 400+ plugins and skills with the ccpi installer CLI       | Claude Code                            |
+| [traxy](https://github.com/traxy-ai/traxy-plugin) | AI GTM engine for B2B teams: 7 skills for ICP prospecting MCP and outbound | Claude Code, Cursor |
 | [Viewlify TikTok Skills](https://github.com/benjaminb10/viewlify-mcp)                                            | Three skills for TikTok outlier research, video ideas and a weekly trend brief  | Claude Code                            |
 | [Wondelai skills](https://github.com/wondelai/skills)                                                             | Skills built on business, UX and coding books, plus guided journeys             | Claude Code, Codex, Cursor             |
 | [wshobson/agents](https://github.com/wshobson/agents)                                                             | Plugin marketplace of agents, skills and commands for many coding tools         | Claude Code, Codex, Cursor, Copilot    |

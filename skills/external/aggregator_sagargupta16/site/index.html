@@ -3,21 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Awesome Agent Skills: {{SKILL_COUNT}} checked skills for coding agents</title>
-<meta name="description" content="A curated, CI-checked list of {{SKILL_COUNT}} Agent Skills across {{CATEGORY_COUNT}} categories, plus collections, tools and guides. Every entry holds a SKILL.md, is open source and actively maintained.">
+<title>{{TITLE}}</title>
+<meta name="description" content="{{DESCRIPTION}}">
+<link rel="canonical" href="{{CANONICAL}}">
 <meta name="theme-color" content="#0a0b0d">
-<meta property="og:title" content="Awesome Agent Skills">
-<meta property="og:description" content="{{SKILL_COUNT}} checked Agent Skills for Claude Code, Codex, Cursor, Gemini CLI and Copilot, searchable. Maintained, documented, verified by CI.">
+<meta property="og:title" content="{{TITLE}}">
+<meta property="og:description" content="{{DESCRIPTION}}">
+<meta property="og:url" content="{{CANONICAL}}">
+<meta property="og:image" content="{{SITE_URL}}social.png">
+<meta name="twitter:card" content="summary_large_image">
 <meta property="og:type" content="website">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="{{ROOT}}favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="{{ROOT}}styles.css">
 </head>
 <body>
 <header class="bar">
-  <a class="brand" href="./" aria-label="Awesome Agent Skills home">
+  <a class="brand" href="{{ROOT}}" aria-label="Awesome Agent Skills, Checked home">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l4-4 4 4-4 4zM12 12l4-4 4 4-4 4z"/></svg>
     <span>awesome-skills</span>
   </a>
@@ -33,8 +37,12 @@
 <main>
   <section class="hero">
     <p class="eyebrow">Agent Skills</p>
-    <h1>Agent Skills,<br>checked before they are listed.</h1>
-    <p class="lede">Every entry holds a SKILL.md an agent can load, states an open-source licence, was pushed to in the last 180 days, and documents how to install it, all verified by CI. Your project needs no minimum stars: new skills are welcome.</p>
+    <h1>{{H1}}</h1>
+    <p class="lede">{{LEDE}}</p>
+    <div class="finder-skill">
+      <p>Let your agent search this list. Install the finder skill, then ask it for a skill that does the job.</p>
+      <pre class="snippet"><code>{{FINDER}}</code><button class="copy" type="button" hidden data-copy="{{FINDER}}" aria-label="Copy the command that installs the finder skill">Copy</button></pre>
+    </div>
     <dl class="stats">
       <div><dt>Skills</dt><dd>{{SKILL_COUNT}}</dd></div>
       <div><dt>Categories</dt><dd>{{CATEGORY_COUNT}}</dd></div>
@@ -59,6 +67,7 @@
       <label class="select">Sort
         <select id="sort">
           <option value="stars">Most stars</option>
+          <option value="added">Just added</option>
           <option value="pushed">Recently updated</option>
           <option value="name">Name</option>
         </select>
@@ -73,6 +82,11 @@
     </div>
   </section>
 
+  <nav class="browse" aria-label="Browse by agent and category">
+    <h2>Browse by agent or category</h2>
+    <div class="browse-links">{{BROWSE}}</div>
+  </nav>
+
   <section class="submit">
     <h2>Wrote a skill?</h2>
     <p>Open a pull request that adds one row, or fill in the form. The checks verify the SKILL.md, the licence and recent activity, and once you have starred the repository a passing pull request merges itself. It shows up here within the hour.</p>
@@ -83,7 +97,7 @@
     <div class="listed">
       <h3>Already listed? Show it.</h3>
       <p>Paste this into your README. It links back here, so people who find your skill can find the rest of the list.</p>
-      <img src="badge.svg" alt="Listed in Awesome Agent Skills" width="174" height="20">
+      <img src="{{ROOT}}badge.svg" alt="Listed in Awesome Agent Skills" width="174" height="20">
       <pre class="snippet"><code>{{BADGE_MARKDOWN}}</code></pre>
       <p class="aside">If the list is useful to you, a <a href="{{REPO_URL}}" target="_blank" rel="noopener">star on GitHub</a> helps other people find it, and it is what lets your pull request merge itself.</p>
     </div>
@@ -91,9 +105,9 @@
 </main>
 
 <footer class="foot">
-  <p>Built from <a href="{{REPO_URL}}/blob/main/README.md">README.md</a> on every change and every hour. Stars and dates from the GitHub API. <a href="skills.json">skills.json</a></p>
+  <p>Built from <a href="{{REPO_URL}}/blob/main/README.md">README.md</a> on every change and every hour. Stars and dates from the GitHub API. <a href="{{ROOT}}skills.json">skills.json</a></p>
   <p>CC0 1.0. Maintained by <a href="https://github.com/Sagargupta16">Sagar Gupta</a> and contributors. A place on this list is a filter, not a security audit: a skill can run scripts and shape what your agent does with your files, so read it before you install it.</p>
 </footer>
-<script src="app.js" defer></script>
+<script src="{{ROOT}}app.js" defer></script>
 </body>
 </html>

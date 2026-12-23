@@ -131,3 +131,60 @@ def test_the_real_readme_builds():
         for i in items
         if i.tab in build_site.TAGGED
     )
+
+
+def test_an_install_command_is_offered_only_for_safe_repository_urls():
+    command = build_site.install_command
+
+    assert command("https://github.com/a/b", "skills") == "npx skills add a/b"
+    folder = "https://github.com/a/b/tree/main/skills/x"
+    assert command(folder, "skills") == f"npx skills add {folder}"
+    assert command("https://github.com/a/b", "tools") == ""
+    assert command("https://example.com/a", "skills") == ""
+    assert command("https://github.com/a/b/tree/main/x;rm", "skills") == ""
+    assert command("https://github.com/a/b/tree/$(id)", "skills") == ""
+
+
+def test_added_date_is_the_oldest_commit_that_added_the_row():
+    """Re-aligning a table re-adds every row, which does not make them new."""
+    log = (
+        "@2026-12-02\n@@ -1 +1 @@\n+| [New](https://github.com/n/n) | N | Any |\n"
+        "+| [Old](https://github.com/o/o)   | O | Any |\n"
+        "@2026-11-01\n+| [Old](https://github.com/o/o) | O | Any |\n"
+    )
+
+    added = build_site.parse_added(log)
+
+    assert added["https://github.com/o/o"][0] == "2026-11-01"
+    assert added["https://github.com/n/n"][0] == "2026-12-02"
+    assert added["https://github.com/n/n"][1] > added["https://github.com/o/o"][1]
+
+
+def test_landing_pages_cover_agents_and_categories_that_have_skills():
+    pages = {p.slug: [i.name for i in s] for p, s in build_site.landing_pages(_items())}
+
+    assert pages["codex-skills"] == ["Acme Review", "Mono Skill"]
+    assert pages["security-skills"] == ["Evil <script>"]
+    assert "productivity-skills" not in pages
+
+
+def test_a_landing_page_fills_every_placeholder_and_links_up_one_level():
+    template = (build_site.SITE_SRC / "index.html").read_text(encoding="utf-8")
+    page, subset = build_site.landing_pages(_items())[0]
+
+    html = build_site.render_page(
+        subset, template, datetime(2026, 11, 1, tzinfo=timezone.utc), page
+    )
+
+    assert "{{" not in html and "{n}" not in html
+    assert 'href="../styles.css"' in html
+    assert f'rel="canonical" href="{build_site.SITE_URL}{page.slug}/"' in html
+
+
+def test_readme_images_escape_and_shorten_names():
+    svg = build_site.render_panel("Top", [("<b>" + "x" * 60, "Data & More", "1k")])
+
+    assert "<b>" not in svg
+    assert "&lt;b&gt;" in svg
+    assert "Data &amp; More" in svg
+    assert "..." in svg

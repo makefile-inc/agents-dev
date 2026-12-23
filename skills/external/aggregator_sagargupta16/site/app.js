@@ -40,6 +40,7 @@
   const compare = {
     stars: (a, b) => b.dataset.stars - a.dataset.stars || a.dataset.name.localeCompare(b.dataset.name),
     pushed: (a, b) => (b.dataset.pushed || "").localeCompare(a.dataset.pushed || "") || a.dataset.name.localeCompare(b.dataset.name),
+    added: (a, b) => b.dataset.added - a.dataset.added || a.dataset.name.localeCompare(b.dataset.name),
     name: (a, b) => a.dataset.name.localeCompare(b.dataset.name),
   };
 
@@ -87,7 +88,8 @@
 
     for (const t of tabs) t.setAttribute("aria-selected", String(!searching && t.dataset.tab === state.tab));
     for (const b of catButtons) b.setAttribute("aria-pressed", String(b.dataset.cat === state.cat));
-    cats.hidden = searching || state.tab !== HOME;
+    // a category landing page has nothing to narrow down
+    cats.hidden = searching || state.tab !== HOME || catButtons.length < 3;
     agentSelect.closest(".select").hidden = searching || !TAGGED.has(state.tab);
 
     const noun = visible.length === 1 ? "entry" : "entries";
@@ -128,6 +130,28 @@
     state.sort = sortSelect.value;
     render();
   });
+
+  for (const b of document.querySelectorAll(".copy")) {
+    const label = b.textContent;
+    let timer;
+    b.hidden = false;
+    b.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(b.dataset.copy);
+        b.textContent = "Copied";
+        b.classList.add("done");
+      } catch {
+        // clipboard refused (an insecure page or a denied permission): show it instead
+        b.textContent = b.dataset.copy;
+        return;
+      }
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        b.textContent = label;
+        b.classList.remove("done");
+      }, 1600);
+    });
+  }
 
   // "/" or Cmd/Ctrl+K jumps to search, Escape clears it
   document.addEventListener("keydown", (e) => {
