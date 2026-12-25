@@ -3,21 +3,21 @@ aggregator_appssemble:
   commit_date: "2026-10-27 09:26:59"
   sync_date: "2026-12-10 19:33:35"
 aggregator_heilcheng:
-  commit: e683b1a8632cf7b30642161528c27d74ef63c973
-  commit_date: "2026-11-24 15:33:43"
-  sync_date: "2026-12-10 19:33:30"
+  commit: e6ecd764ae5593bc2595330f0226dcf7dadf1a4c
+  commit_date: "2026-12-24 18:07:16"
+  sync_date: "2026-12-25 18:56:57"
 aggregator_sagargupta16:
-  commit: 740c974d4a86fbda30bccf37d2904b2e4cb365ce
-  commit_date: "2026-12-22 17:58:14"
-  sync_date: "2026-12-22 19:36:00"
+  commit: 473f73348a677d3827b398dd55d2ace230648358
+  commit_date: "2026-12-24 14:53:08"
+  sync_date: "2026-12-25 18:56:58"
 aggregator_voltagent:
   commit: ce4763dc3ae92b1b6d1afb95ac8fc3d3fcdabdad
   commit_date: "2026-12-21 15:05:40"
   sync_date: "2026-12-22 19:36:01"
 anthropic:
-  commit: c82f95bc9d46711013adb11f692bcd915f559ce0
-  commit_date: "2026-12-04 17:28:56"
-  sync_date: "2026-12-08 16:25:40"
+  commit: 719bc4d770751e89b8937629f83a2f87bcdef070
+  commit_date: "2026-12-22 19:49:57"
+  sync_date: "2026-12-25 18:56:57"
 cline:
   commit: 26378461e978f2b4e2e6d67b57121b86b2a79ba5
   commit_date: "2026-07-15 21:28:15"
@@ -31,9 +31,9 @@ dev_trailofbits:
   commit_date: "2026-12-10 13:01:04"
   sync_date: "2026-12-10 18:59:47"
 mattpocock:
-  commit: 6634aff3416b6cd9cc6ac825ab68349096ff35eb
-  commit_date: "2026-12-19 08:54:59"
-  sync_date: "2026-12-19 17:15:09"
+  commit: 688f28b1fffc493a91d0d92f4a41ec1a8a853194
+  commit_date: "2026-12-23 14:30:31"
+  sync_date: "2026-12-25 18:56:59"
 superpowers:
   commit: 522986dabe61efd8bee711a6ffe30df679cf6195
   commit_date: "2026-12-12 00:00:15"
