@@ -1,0 +1,7 @@
+Base application security and code auditing skills suit (powered by Trail of Bits).
+
+Included skills:
+- differential-review: security-focused review of git diffs and pull requests for privilege escalation, auth regressions, and broken invariants.
+- sharp-edges: evaluation of APIs, configurations, and defaults for misuse resistance and footgun designs.
+- agentic-actions-auditor: static security audit of GitHub Actions workflows and CI/CD pipelines.
+- audit-context-building: systematic architectural context and invariant mapping prior to security review.

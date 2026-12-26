@@ -3,6 +3,7 @@ makefile:
   dev_container: "bash"
   skills:
   - "makefile"
+  - "security"
 
 # skills for develop repositories in https://github.com/makefile-inc organization
 makefile.inc:
@@ -31,6 +32,7 @@ go:
   dev_container: "go"
   skills:
   - "go"
+  - "security"
 
 # Composite suit for Go projects using makefile-inc/go
 makefile-go:
