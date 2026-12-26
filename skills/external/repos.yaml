@@ -68,7 +68,21 @@ aggregator_appssemble:
     WARNING! Not contains skills itself, only aggregation.
 
 # cloud
+
 terraform:
   kind: cloud
   url: https://github.com/hashicorp/agent-skills.git
   descriptions: Terraform skills from hashicorp.
+
+# go lang
+
+samber_golang:
+  url: https://github.com/samber/cc-skills-golang.git
+  kind: go-lang
+  description: Modular, benchmarked Go skills covering idiomatic patterns, concurrency, error handling, testing, performance, and modern stdlib.
+
+spf13_go:
+  url: https://github.com/spf13/go-skills.git
+  kind: go-lang
+  description: Idiomatic Go engineering principles, package design, consumer-defined interfaces, and modern standard library practices.
+

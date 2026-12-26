@@ -7,9 +7,9 @@ aggregator_heilcheng:
   commit_date: "2026-12-24 18:07:16"
   sync_date: "2026-12-25 18:56:57"
 aggregator_sagargupta16:
-  commit: 473f73348a677d3827b398dd55d2ace230648358
-  commit_date: "2026-12-24 14:53:08"
-  sync_date: "2026-12-25 18:56:58"
+  commit: 20bfac2094e3ea26edb0b35e0a3e59f0e314c71a
+  commit_date: "2026-12-26 10:37:51"
+  sync_date: "2026-12-26 16:35:01"
 aggregator_voltagent:
   commit: ce4763dc3ae92b1b6d1afb95ac8fc3d3fcdabdad
   commit_date: "2026-12-21 15:05:40"
@@ -34,6 +34,14 @@ mattpocock:
   commit: 688f28b1fffc493a91d0d92f4a41ec1a8a853194
   commit_date: "2026-12-23 14:30:31"
   sync_date: "2026-12-25 18:56:59"
+samber_golang:
+  commit: 545e9d9aaf00df6a5ac8ff6c7bb3f977a6621bbf
+  commit_date: "2026-12-01 12:56:25"
+  sync_date: "2026-12-26 16:35:26"
+spf13_go:
+  commit: 050ab39662451d0bba93f9ee01cee163b610e45d
+  commit_date: "2026-12-19 18:17:57"
+  sync_date: "2026-12-26 16:34:55"
 superpowers:
   commit: 522986dabe61efd8bee711a6ffe30df679cf6195
   commit_date: "2026-12-12 00:00:15"
