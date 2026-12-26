@@ -535,6 +535,8 @@ Requirements for every image under `dev-containers/base/<name>/`:
 - please set base image for base into file `.base_image_name`. This image passed as `BASE_IMAGE` build arg during build
 - prepare `build-args.yaml`, this file **should** contains `NODE_VERSION` arg and `CLINE_VERSION`, otherwise `init-base.sh` will fail.
 - **`labels.yaml` (optional):** YAML key-value map of extra image labels (for example, `go_version: "1.24.0"`). Its entries are added to the Docker image labels and copied into `settings/description.yaml` during deploy.
+  **Automatic build-arg labels:** all key-value pairs defined in `build-args.yaml` are automatically added to the Docker image labels and copied into `settings/description.yaml` with the `github.com/makefile-inc/agents-dev/build-arg/<ARG_NAME>` prefix.
+- **labels.yaml (optional):** YAML key-value map of extra image labels (for example, `custom_label: "value"`). Its entries are added to the Docker image labels (and can override auto-generated build-arg labels) and copied into `settings/description.yaml` during deploy.
 - **`VERSION` file is required:** must contain a semantic version (e.g., `0.1.0`). Always increment `VERSION` when modifying the `Dockerfile` or scripts.
 - the base `Dockerfile` defines ENV variables: 
   - `USERNAME`
@@ -571,6 +573,7 @@ Requirements for every image under `dev-containers/final/<name>/`:
 - **`VERSION` file is required:** always increment `VERSION` on any change.
 - **Shared `.scripts/` directory:** before `docker build`, the entire `dev-containers/.scripts/` directory is copied into the image build context so `Dockerfile` can copy and use scripts from `.scripts/` (such as `pre-start.sh`).
 - prepare `build-args.yaml` if final image needs additional docker build args
+  **Automatic build-arg labels:** all key-value pairs defined in `build-args.yaml` are automatically added to the Docker image labels and copied into `settings/description.yaml` with the `github.com/makefile-inc/agents-dev/build-arg/<ARG_NAME>` prefix.
 - **`labels.yaml` (optional):** YAML key-value map of extra image labels (for example, `go_version: "1.24.0"`). Its entries are added to the Docker image labels and copied into `settings/description.yaml` during deploy.
 - **`settings/devcontainer.json`:** must be placed inside `<final-name>/settings/devcontainer.json`. The `image` field is populated automatically from `dev-containers/final/tags.yaml` when a user runs `make ai/sync/dev-container`.
 - `settings/description.yaml` - copies to `.devcontainer/description.yaml` when a user runs `make ai/sync/dev-container`
@@ -606,6 +609,7 @@ Checklist for adding a new suit:
 - **Use symlinks to `external/` skills:** inside `skills/<suit-name>/`, you can create relative symlinks pointing to skills in `skills/external/<repo>/...` so external skills are included automatically without duplicating files.
 - **Add README:** add `README` file to suit dir `skills/SUIT_NAME/README` for show description in `ai/ls` and `ai/ls/suits` targets.
   Describe (in short) every skill.
+- **Skills dir prefix:** every custom skill directory created inside a suit must have the `SUIT_NAME-` prefix (for example, `go-project-workflow` inside `skills/go/`). Relative symlinks pointing to `skills/external/` should keep the original external skill directory name so it matches the `name` field in `SKILL.md`.
 
 #### Add and sync external
 
