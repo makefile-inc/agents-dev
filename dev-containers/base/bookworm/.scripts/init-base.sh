@@ -78,6 +78,7 @@ alias h='history | grep -i'
 alias main-upg-git='git checkout main && git pull'
 alias only-new-branch-git='git checkout -b'
 alias new-branch-git='main-upg-git && only-new-branch-git'
+alias nb='new-branch-git'
 EOF
 chmod 0644 /etc/profile.d/099-git-aliases.sh
 

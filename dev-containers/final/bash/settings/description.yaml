@@ -1,5 +1,6 @@
 base_image: nmit212/dev-container:base-bookworm-v6
 version: "6"
 tag: nmit212/dev-container:final-bash-v6
-hashed_tag: nmit212/dev-container@sha256:795c5ff9f60d88ecc185e6d6754491536ac11edb1641ae23eaf97828cf458a94
+hashed_tag: nmit212/dev-container@sha256:e14f11cd5eedc60bc50e52c18d82d78d19d9afcac6b6f70392bdd58aaadf0f58
 name: bash
+BASE_IMAGE: nmit212/dev-container@sha256:c0e785635d7f147121683e768374de3fbc8131122d69458fe59ef784f05c033a

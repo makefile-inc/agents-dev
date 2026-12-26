@@ -119,6 +119,7 @@ function __get_base_labels() { \
 		local arg_k=""; \
 		for arg_k in "$${!__src_build_args[@]}"; do \
 			__dest_labels["$(__BUILD_ARG_LABEL_PREFIX)$${arg_k}"]="$${__src_build_args[$$arg_k]}"; \
+			__extra_labels["$${arg_k}"]="$${__src_build_args[$$arg_k]}"; \
 		done; \
 	fi; \
 	local labels_file="$${full_dir}/$(__LABELS_BASENAME)"; \
@@ -297,7 +298,7 @@ function build_dev_image() { \
 	fi; \
 	local -A dest_labels=(); \
 	local -A extra_labels=(); \
-	if ! __get_base_labels "dest_labels" "extra_labels" "$$full_dir" "$$name" "$$version" "$$tag" "$$base_image_not_hashed" "$$__base_image_args"; then \
+	if ! __get_base_labels "dest_labels" "extra_labels" "$$full_dir" "$$name" "$$version" "$$tag" "$$base_image_not_hashed" "__base_image_args"; then \
 		return 1; \
 	fi; \
 	local result_tag=""; \
