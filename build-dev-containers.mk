@@ -15,6 +15,8 @@ __BUILD_ARGS_BASENAME = build-args.yaml
 __LABELS_BASENAME = labels.yaml
 __BASE_IMAGES_BASE_IMAGE_BASENAME = .base_image_name
 
+__BUILD_ARG_LABEL_PREFIX = github.com/makefile-inc/agents-dev/build-arg/
+
 # INCLUDE_BUILD_BASE - add next sh functions:
 #   get_dir_path_from_dockerfile - resolve real directory path containing Dockerfile
 #     Prints resolved directory path to stdout.
@@ -90,6 +92,7 @@ function __get_base_labels() { \
 	local version="$$5"; \
 	local tag="$$6"; \
 	local base_image_tag="$${7:-}"; \
+	local build_args_dict_name="$${8:-}"; \
 	local -n __dest_labels="$$dest_dict_name"; \
 	local -n __extra_labels="$$extra_dict_name"; \
 	local author="Nikolay Mitrofanov <n.mitrofanow@gmail.com>"; \
@@ -110,6 +113,13 @@ function __get_base_labels() { \
 	__dest_labels["tag"]="$$tag"; \
 	if [ -n "$$base_image_tag" ]; then \
 		__dest_labels["base_image_tag"]="$$base_image_tag"; \
+	fi; \
+	if [ -n "$$build_args_dict_name" ]; then \
+		local -n __src_build_args="$$build_args_dict_name"; \
+		local arg_k=""; \
+		for arg_k in "$${!__src_build_args[@]}"; do \
+			__dest_labels["$(__BUILD_ARG_LABEL_PREFIX)$${arg_k}"]="$${__src_build_args[$$arg_k]}"; \
+		done; \
 	fi; \
 	local labels_file="$${full_dir}/$(__LABELS_BASENAME)"; \
 	if [ -s "$$labels_file" ]; then \
@@ -287,7 +297,7 @@ function build_dev_image() { \
 	fi; \
 	local -A dest_labels=(); \
 	local -A extra_labels=(); \
-	if ! __get_base_labels "dest_labels" "extra_labels" "$$full_dir" "$$name" "$$version" "$$tag" "$$base_image_not_hashed"; then \
+	if ! __get_base_labels "dest_labels" "extra_labels" "$$full_dir" "$$name" "$$version" "$$tag" "$$base_image_not_hashed" "$$__base_image_args"; then \
 		return 1; \
 	fi; \
 	local result_tag=""; \

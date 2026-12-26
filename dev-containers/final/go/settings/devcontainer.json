@@ -1,0 +1,28 @@
+{
+  "name": "Go & Agent Sandbox",
+  "image": "__INVALID__",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "saoudrizwan.claude-dev",
+        "golang.go"
+      ],
+      "settings": {
+        "terminal.integrated.defaultProfile.linux": "bash",
+        "go.lintTool": "golangci-lint",
+        "go.lintOnSave": "package",
+        "go.toolsManagement.autoUpdate": false
+      }
+    }
+  },
+  "remoteUser": "vscode",
+  "runArgs": [
+    "--env-file",
+    "${localWorkspaceFolder}/.devcontainer/.env"
+  ],
+  "mounts": [
+    "source=cline-storage,target=/home/vscode/.vscode-server/data/User/globalStorage/saoudrizwan.claude-dev,type=volume",
+    "source=go-mod-cache,target=/home/vscode/go/pkg/mod,type=volume"
+  ],
+  "postCreateCommand": "/pre-start.sh"
+}
