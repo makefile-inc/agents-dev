@@ -18,6 +18,8 @@ COPY ./.scripts/apt-install.sh /apt-install.sh
 RUN chmod 700 /apt-install.sh && \
     /apt-install.sh \
         build-essential \
+        make \
+        shellcheck \
         pkg-config \
     && rm -f /apt-install.sh
 

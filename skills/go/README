@@ -1,0 +1,10 @@
+Base skills suit for idiomatic Go development, testing, concurrency, and linting.
+
+Included skills:
+- go-project-workflow: standard Go verification pipeline (gofmt, go mod tidy, golangci-lint, go test -race) and implementation rules.
+- go: idiomatic Go package design, consumer-defined interfaces, and modern stdlib practices (from spf13/go-skills).
+- golang-design-patterns: idiomatic Go patterns, functional options, graceful shutdown, and clean state management (from samber/cc-skills-golang).
+- golang-error-handling: structured error wrapping, sentinel errors, and errors.Is/As inspection (from samber/cc-skills-golang).
+- golang-concurrency: safe goroutine lifecycle management, context propagation, and leak prevention (from samber/cc-skills-golang).
+- golang-testing: table-driven tests, parallel execution, race safety, and fuzzing (from samber/cc-skills-golang).
+- golang-performance: allocation reduction, profiling, and efficient data structures (from samber/cc-skills-golang).

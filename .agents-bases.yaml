@@ -23,3 +23,10 @@ lib-bash:
   skills:
   - "bash"
   - "lib-bash"
+
+# golang
+# Base suit for Go development
+go:
+  dev_container: "go"
+  skills:
+  - "go"
