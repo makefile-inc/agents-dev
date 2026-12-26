@@ -30,3 +30,8 @@ You are adding, updating, or removing external AI skill repositories under `skil
 
 - Run `make agent-dev/external-skills/sync` to check remote `HEAD` hashes (`git ls-remote`), clone changed repositories (`--depth 1`), strip `.git`, update `skills/external/.repos.stat.yaml` in UTC, and clean up `.tmp-ai-sync`.
 - Run `make ai/ls/external` to verify that repository metadata, `custom_skills` path hints, commit hashes, and UTC timestamps display properly.
+
+# `.agents-bases.yaml` Composition Rules
+
+- **Flat skill directory list (no nested suit references):** Entries inside `skills:` of a suit in `.agents-bases.yaml` must reference actual directory names under `skills/` (for example, `makefile`, `makefile.inc`, `go`, `security`).
+- `ai/sync/skills` does **not** recursively expand other suit keys from `.agents-bases.yaml`. When creating a composite suit, explicitly list every required `skills/<dir>` entry in its `skills:` array.

@@ -11,12 +11,14 @@ makefile.inc:
   skills:
   - "makefile"
   - "makefile.inc"
+  - "security"
 
 # skills for writing bash scripts 
 bash:
   dev_container: "bash"
   skills:
   - "bash"
+  - "security"
 
 # Skills for repos (usage) https://github.com/name212/lib-bash library.
 lib-bash:
@@ -24,6 +26,7 @@ lib-bash:
   skills:
   - "bash"
   - "lib-bash"
+  - "security"
 
 ## golang
 
@@ -38,6 +41,7 @@ go:
 makefile-go:
   dev_container: "go"
   skills:
-    - "makefile.inc"
-    - "go"
-    - "makefile-go"
+  - "makefile.inc"
+  - "go"
+  - "makefile-go"
+  - "security"

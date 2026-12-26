@@ -703,6 +703,8 @@ Checklist for adding a new suit:
 - **Register in `.agents-bases.yaml`:** add the suit key with its `skills` list and optional `dev_container` name.
 - **Prepare final dev container image:** if the suit requires a dedicated environment, add it under `dev-containers/final/<dev_container>/` and deploy it.
 - **Compose suits:** a suit in `.agents-bases.yaml` can reference multiple skill directories from `skills/` to form a composite bundle.
+  
+  **WARNING!** We do not support recursive base skills. You **should** add every base skill to list in each suit!
 - **Use symlinks to `external/` skills:** inside `skills/<suit-name>/`, you can create relative symlinks pointing to skills in `skills/external/<repo>/...` so external skills are included automatically without duplicating files.
 - **Add README:** add `README` file to suit dir `skills/SUIT_NAME/README` for show description in `ai/ls` and `ai/ls/suits` targets.
   Describe (in short) every skill.
