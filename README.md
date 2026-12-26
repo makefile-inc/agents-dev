@@ -238,6 +238,75 @@ Our final dev container images are built and maintained by us and already includ
 - Press `Ctrl+Shift+P` (or `Cmd+Shift+P` on macOS).
 - Run **Dev Containers: Rebuild container** or **Dev Containers: Rebuild container without cache**.
 
+### Optional: Local Go Module Proxy for `go` Dev Container
+
+The `go` dev container configures `GOPROXY` as:
+`http://127.0.0.1:18877,file:///host-gomodcache,https://golang.org,direct`
+
+To share a writable Go module cache safely between your host machine and dev containers without opening any host TCP ports or breaking file ownership in `~/go/pkg/mod`, you can run a hardened local `goproxy` exposed exclusively via a UNIX socket.
+
+1. Create host directories with restricted permissions (`0700`) and save `~/.go-mod-proxy/docker-compose.yaml`:
+
+```bash
+mkdir -p -m 0700 "${HOME}/.go-mod-proxy/socket" "${HOME}/go/pkg/mod"
+```
+
+```yaml
+# ~/.go-mod-proxy/docker-compose.yaml
+name: local-gomod-proxy
+
+services:
+  goproxy:
+    image: goproxy/goproxy:latest
+    container_name: local-goproxy
+    restart: unless-stopped
+    user: "${UID:-1000}:${GID:-1000}"
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+    environment:
+      GOPROXY: "${UPSTREAM_GOPROXY:-https://golang.org,direct}"
+      GOMODCACHE: /go/pkg/mod
+    volumes:
+      - type: bind
+        source: "${HOST_GOMODCACHE:-${HOME}/go/pkg/mod}"
+        target: /go/pkg/mod
+
+  goproxy-socket:
+    image: alpine/socat:latest
+    container_name: local-goproxy-socket
+    restart: unless-stopped
+    depends_on:
+      - goproxy
+    network_mode: "service:goproxy"
+    user: "${UID:-1000}:${GID:-1000}"
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    command:
+      - "UNIX-LISTEN:/sock/proxy.sock,fork,reuseaddr,mode=0666"
+      - "TCP:127.0.0.1:8081"
+    volumes:
+      - type: bind
+        source: "${GOPROXY_SOCK_DIR:-${HOME}/.go-mod-proxy/socket}"
+        target: /sock
+```
+
+2. Start the proxy on your host (pass your host `UID`/`GID` so cached files in `~/go/pkg/mod` stay owned by you; optionally override `HOST_GOMODCACHE` if your module cache is stored elsewhere):
+
+```bash
+UID="$(id -u)" GID="$(id -g)" docker compose -f "${HOME}/.go-mod-proxy/docker-compose.yaml" up -d
+```
+
+If the proxy is not running, the dev container automatically falls back to the read-only host cache mount (`/host-gomodcache`) and then to `https://golang.org,direct`.
+
+
 ### Step 7. Run Cline inside the dev container
 
 Once the container is running, `/pre-start.sh` has already initialized the Cline CLI configuration inside the container (`~/.cline`) using the variables from `.devcontainer/.env`.
