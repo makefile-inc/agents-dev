@@ -1,13 +1,17 @@
 ---
 name: go-project-workflow
-description: Standard Go development workflow, verification pipeline, dependency hygiene, and code quality checks for Go repositories. Use when writing, refactoring, testing, or reviewing Go code.
+description: Standard Go development workflow, verification pipeline, dependency hygiene, and code quality checks for standalone Go repositories. Use when writing, refactoring, testing, or reviewing Go code when no specialized build-system workflow skill (such as makefile-go-workflow) is installed.
 ---
 
 # Go Project Workflow
 
-Follow this standard workflow when implementing features, fixing bugs, or refactoring Go code.
+## Delegation & Override
 
-## Verification Pipeline
+- **Check for specialized workflow skills first:** Before running any commands from this skill, check whether `.agents/skills/makefile-go-workflow/SKILL.md` (or another project-specific `*-workflow` skill) exists in the workspace.
+- **If a specialized workflow skill is present, ignore this file's command pipeline** and follow that specialized workflow skill instead (for example, using `make go/lint`, `make go/test`, `make go/tidy`, and `make go/check/license`).
+- Use the standalone pipeline below **only** when no specialized workflow skill is installed.
+
+## Standalone Verification Pipeline
 
 Before finishing any task or reporting completion, run the following checks in order from the module root:
 
@@ -32,7 +36,6 @@ Before finishing any task or reporting completion, run the following checks in o
 
 ## Implementation Rules
 
-- **Respect existing project tooling:** If the repository defines a `Makefile` with project-specific lint or test targets, inspect and align with those targets in addition to standard Go commands.
 - **No silent toolchain downloads:** Keep `GOTOOLCHAIN=local` respected; do not alter the `go` directive in `go.mod` unless explicitly requested.
 - **Context propagation:** Pass `context.Context` as the first parameter (`ctx context.Context`) for all I/O, network, database, and cancellable operations; never store `context.Context` inside structs.
 - **Resource cleanup:** Always close `io.Closer`, `rows`, `resp.Body`, tickers, and cancel functions, checking close errors where data integrity matters (such as writable files).
