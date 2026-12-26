@@ -256,16 +256,40 @@ mkdir -p -m 0700 "${HOME}/.go-mod-proxy/socket" "${HOME}/go/pkg/mod"
 name: local-gomod-proxy
 
 services:
+  goproxy-init:
+    image: busybox:stable-musl
+    container_name: local-goproxy-init
+    user: "0:0"
+    read_only: true
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+    security_opt:
+      - "no-new-privileges:true"
+    command:
+      - sh
+      - -c
+      - |
+        chown -R "${UID:-1000}:${GID:-1000}" /sock
+    volumes:
+      - type: bind
+        source: "${GOPROXY_SOCK_DIR:-${HOME}/.go-mod-proxy/socket}"
+        target: /sock
+
   goproxy:
     image: goproxy/goproxy:latest
     container_name: local-goproxy
     restart: unless-stopped
+    depends_on:
+      goproxy-init:
+        condition: service_completed_successfully
     user: "${UID:-1000}:${GID:-1000}"
     read_only: true
     cap_drop:
       - ALL
     security_opt:
-      - no-new-privileges:true
+      - "no-new-privileges:true"
     tmpfs:
       - /tmp:rw,noexec,nosuid,size=64m
     environment:
@@ -281,7 +305,10 @@ services:
     container_name: local-goproxy-socket
     restart: unless-stopped
     depends_on:
-      - goproxy
+      goproxy-init:
+        condition: service_completed_successfully
+      goproxy:
+        condition: service_started
     network_mode: "service:goproxy"
     user: "${UID:-1000}:${GID:-1000}"
     read_only: true
@@ -290,12 +317,13 @@ services:
     security_opt:
       - no-new-privileges:true
     command:
-      - "UNIX-LISTEN:/sock/proxy.sock,fork,reuseaddr,mode=0666"
+      - "UNIX-LISTEN:/sock/proxy.sock,fork,reuseaddr,unlink-early,mode=0666"
       - "TCP:127.0.0.1:8081"
     volumes:
       - type: bind
         source: "${GOPROXY_SOCK_DIR:-${HOME}/.go-mod-proxy/socket}"
         target: /sock
+
 ```
 
 2. Start the proxy on your host (pass your host `UID`/`GID` so cached files in `~/go/pkg/mod` stay owned by you; optionally override `HOST_GOMODCACHE` if your module cache is stored elsewhere):

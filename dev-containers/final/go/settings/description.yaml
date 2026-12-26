@@ -1,0 +1,5 @@
+base_image: nmit212/dev-container:base-bookworm-v6
+version: "1"
+tag: nmit212/dev-container:final-go-v1
+hashed_tag: nmit212/dev-container@sha256:3cd7c10a4d7390ca0d2537c5d44f6880944130f2c66acb1de9ae158b6196d6e2
+name: go
