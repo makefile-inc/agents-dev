@@ -24,9 +24,18 @@ lib-bash:
   - "bash"
   - "lib-bash"
 
-# golang
+## golang
+
 # Base suit for Go development
 go:
   dev_container: "go"
   skills:
   - "go"
+
+# Composite suit for Go projects using makefile-inc/go
+makefile-go:
+  dev_container: "go"
+  skills:
+    - "makefile.inc"
+    - "go"
+    - "makefile-go"

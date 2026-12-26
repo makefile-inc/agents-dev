@@ -167,7 +167,7 @@ before call `make ai/sync`
 Create `.ai-agents.yaml` in the root of your repository:
 
 ```yaml
-suit: go-dev
+suit: storm
 custom_skills:
   - external/anthropic/skills/pdf
   - external/superpowers/skills/brainstorming
