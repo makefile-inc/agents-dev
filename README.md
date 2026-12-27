@@ -33,7 +33,7 @@ Checkout to target version:
 ```bash
 pushd .
 cd makefile-agents
-git fetch -a && git checkout v0.11.0
+git fetch -a && git checkout v0.12.0
 git submodule update --recursive --init 
 popd
 ```
@@ -78,7 +78,7 @@ export AGENTS_IS_NO_SUBMODULE=true
 to prevent fail sync operations.
 
 ```bash
-make common/git/submodule/upgrade SUBMODULE_DIR="makefile-agents" CHECKOUT_TO="v0.11.0"
+make common/git/submodule/upgrade SUBMODULE_DIR="makefile-agents" CHECKOUT_TO="v0.12.0"
 ```
 
 or to latest tag:
@@ -98,7 +98,7 @@ or manually:
 ```bash
 pushd .
 cd makefile-agents
-git fetch -a && git checkout v0.11.0
+git fetch -a && git checkout v0.12.0
 git submodule update --recursive
 popd
 ```
@@ -693,7 +693,7 @@ Requirements for every image under `dev-containers/final/<name>/`:
   - `BUILD_ONLY`=*IMAGES_LIST* - comma separated names of final images for deploy. 
           
     **Warning** If param passed base images will not rebuild!
-    
+
     Optional.
 
 ### Skills
