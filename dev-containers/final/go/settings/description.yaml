@@ -1,7 +1,7 @@
 base_image: nmit212/dev-container:base-bookworm-v6
 version: "1"
 tag: nmit212/dev-container:final-go-v1
-hashed_tag: nmit212/dev-container@sha256:57b70409e0f1195f989d97fa53446d217970fbe9f3643def1fdb868c387de0d3
+hashed_tag: nmit212/dev-container@sha256:c9f3a236dd54e543abcbdd4b13b9501a180cdf7782e280d7c3c2120e032f3a8d
 name: go
 GOPLS_VERSION: v0.25.0
 GO_VERSION: 1.27.5
