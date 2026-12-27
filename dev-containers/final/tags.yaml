@@ -1,1 +1,2 @@
-bash: nmit212/dev-container@sha256:b0c6b127467038b17311da0aae9a37428dd56e37efa53e9308ec2598cb7523c6
+bash: nmit212/dev-container@sha256:e14f11cd5eedc60bc50e52c18d82d78d19d9afcac6b6f70392bdd58aaadf0f58
+go: nmit212/dev-container@sha256:c9f3a236dd54e543abcbdd4b13b9501a180cdf7782e280d7c3c2120e032f3a8d

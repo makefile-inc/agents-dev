@@ -1,0 +1,6 @@
+Skills for Go repositories using https://github.com/makefile-inc/go (Makefile targets, repo initialization, GitHub Actions, and Dockerfiles).
+
+Included skills:
+- makefile-go-workflow: development, license header enforcement, linting, tidying, testing, and building via makefile-inc/go targets (overrides go-project-workflow).
+- makefile-go-repo-init: scaffold makefile-inc/go integration, Makefile build/CI targets, .gitignore, and GitHub Actions workflows for PR checks and releases.
+- makefile-go-dockerfile: minimal, reproducible multi-stage production Dockerfiles (golang-alpine builder to scratch runtime) for makefile-go services.

@@ -3,6 +3,7 @@ makefile:
   dev_container: "bash"
   skills:
   - "makefile"
+  - "security"
 
 # skills for develop repositories in https://github.com/makefile-inc organization
 makefile.inc:
@@ -10,12 +11,14 @@ makefile.inc:
   skills:
   - "makefile"
   - "makefile.inc"
+  - "security"
 
 # skills for writing bash scripts 
 bash:
   dev_container: "bash"
   skills:
   - "bash"
+  - "security"
 
 # Skills for repos (usage) https://github.com/name212/lib-bash library.
 lib-bash:
@@ -23,3 +26,22 @@ lib-bash:
   skills:
   - "bash"
   - "lib-bash"
+  - "security"
+
+## golang
+
+# Base suit for Go development
+go:
+  dev_container: "go"
+  skills:
+  - "go"
+  - "security"
+
+# Composite suit for Go projects using makefile-inc/go
+makefile-go:
+  dev_container: "go"
+  skills:
+  - "makefile.inc"
+  - "go"
+  - "makefile-go"
+  - "security"

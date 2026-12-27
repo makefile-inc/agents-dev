@@ -33,7 +33,7 @@ Checkout to target version:
 ```bash
 pushd .
 cd makefile-agents
-git fetch -a && git checkout v0.11.0
+git fetch -a && git checkout v0.12.0
 git submodule update --recursive --init 
 popd
 ```
@@ -78,7 +78,7 @@ export AGENTS_IS_NO_SUBMODULE=true
 to prevent fail sync operations.
 
 ```bash
-make common/git/submodule/upgrade SUBMODULE_DIR="makefile-agents" CHECKOUT_TO="v0.11.0"
+make common/git/submodule/upgrade SUBMODULE_DIR="makefile-agents" CHECKOUT_TO="v0.12.0"
 ```
 
 or to latest tag:
@@ -98,7 +98,7 @@ or manually:
 ```bash
 pushd .
 cd makefile-agents
-git fetch -a && git checkout v0.11.0
+git fetch -a && git checkout v0.12.0
 git submodule update --recursive
 popd
 ```
@@ -167,7 +167,7 @@ before call `make ai/sync`
 Create `.ai-agents.yaml` in the root of your repository:
 
 ```yaml
-suit: go-dev
+suit: storm
 custom_skills:
   - external/anthropic/skills/pdf
   - external/superpowers/skills/brainstorming
@@ -237,6 +237,103 @@ Our final dev container images are built and maintained by us and already includ
 **WARNING!** If you change `.devcontainer/.env` or sync new dev container you should re-run dev container via:
 - Press `Ctrl+Shift+P` (or `Cmd+Shift+P` on macOS).
 - Run **Dev Containers: Rebuild container** or **Dev Containers: Rebuild container without cache**.
+
+### Optional: Local Go Module Proxy for `go` Dev Container
+
+The `go` dev container configures `GOPROXY` as:
+`http://127.0.0.1:18877,file:///host-gomodcache,https://golang.org,direct`
+
+To share a writable Go module cache safely between your host machine and dev containers without opening any host TCP ports or breaking file ownership in `~/go/pkg/mod`, you can run a hardened local `goproxy` exposed exclusively via a UNIX socket.
+
+1. Create host directories with restricted permissions (`0700`) and save `~/.go-mod-proxy/docker-compose.yaml`:
+
+```bash
+mkdir -p -m 0700 "${HOME}/.go-mod-proxy/socket" "${HOME}/go/pkg/mod"
+```
+
+```yaml
+# ~/.go-mod-proxy/docker-compose.yaml
+name: local-gomod-proxy
+
+services:
+  goproxy-init:
+    image: busybox:stable-musl
+    container_name: local-goproxy-init
+    user: "0:0"
+    read_only: true
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+    security_opt:
+      - "no-new-privileges:true"
+    command:
+      - sh
+      - -c
+      - |
+        chown -R "${UID:-1000}:${GID:-1000}" /sock
+    volumes:
+      - type: bind
+        source: "${GOPROXY_SOCK_DIR:-${HOME}/.go-mod-proxy/socket}"
+        target: /sock
+
+  goproxy:
+    image: goproxy/goproxy:latest
+    container_name: local-goproxy
+    restart: unless-stopped
+    depends_on:
+      goproxy-init:
+        condition: service_completed_successfully
+    user: "${UID:-1000}:${GID:-1000}"
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - "no-new-privileges:true"
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+    environment:
+      GOPROXY: "${UPSTREAM_GOPROXY:-https://golang.org,direct}"
+      GOMODCACHE: /go/pkg/mod
+    volumes:
+      - type: bind
+        source: "${HOST_GOMODCACHE:-${HOME}/go/pkg/mod}"
+        target: /go/pkg/mod
+
+  goproxy-socket:
+    image: alpine/socat:latest
+    container_name: local-goproxy-socket
+    restart: unless-stopped
+    depends_on:
+      goproxy-init:
+        condition: service_completed_successfully
+      goproxy:
+        condition: service_started
+    network_mode: "service:goproxy"
+    user: "${UID:-1000}:${GID:-1000}"
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    command:
+      - "UNIX-LISTEN:/sock/proxy.sock,fork,reuseaddr,unlink-early,mode=0666"
+      - "TCP:127.0.0.1:8081"
+    volumes:
+      - type: bind
+        source: "${GOPROXY_SOCK_DIR:-${HOME}/.go-mod-proxy/socket}"
+        target: /sock
+
+```
+
+2. Start the proxy on your host (pass your host `UID`/`GID` so cached files in `~/go/pkg/mod` stay owned by you; optionally override `HOST_GOMODCACHE` if your module cache is stored elsewhere):
+
+```bash
+UID="$(id -u)" GID="$(id -g)" docker compose -f "${HOME}/.go-mod-proxy/docker-compose.yaml" up -d
+```
+
+If the proxy is not running, the dev container automatically falls back to the read-only host cache mount (`/host-gomodcache`) and then to `https://golang.org,direct`.
+
 
 ### Step 7. Run Cline inside the dev container
 
@@ -535,6 +632,8 @@ Requirements for every image under `dev-containers/base/<name>/`:
 - please set base image for base into file `.base_image_name`. This image passed as `BASE_IMAGE` build arg during build
 - prepare `build-args.yaml`, this file **should** contains `NODE_VERSION` arg and `CLINE_VERSION`, otherwise `init-base.sh` will fail.
 - **`labels.yaml` (optional):** YAML key-value map of extra image labels (for example, `go_version: "1.24.0"`). Its entries are added to the Docker image labels and copied into `settings/description.yaml` during deploy.
+  **Automatic build-arg labels:** all key-value pairs defined in `build-args.yaml` are automatically added to the Docker image labels and copied into `settings/description.yaml` with the `github.com/makefile-inc/agents-dev/build-arg/<ARG_NAME>` prefix.
+- **labels.yaml (optional):** YAML key-value map of extra image labels (for example, `custom_label: "value"`). Its entries are added to the Docker image labels (and can override auto-generated build-arg labels) and copied into `settings/description.yaml` during deploy.
 - **`VERSION` file is required:** must contain a semantic version (e.g., `0.1.0`). Always increment `VERSION` when modifying the `Dockerfile` or scripts.
 - the base `Dockerfile` defines ENV variables: 
   - `USERNAME`
@@ -571,6 +670,7 @@ Requirements for every image under `dev-containers/final/<name>/`:
 - **`VERSION` file is required:** always increment `VERSION` on any change.
 - **Shared `.scripts/` directory:** before `docker build`, the entire `dev-containers/.scripts/` directory is copied into the image build context so `Dockerfile` can copy and use scripts from `.scripts/` (such as `pre-start.sh`).
 - prepare `build-args.yaml` if final image needs additional docker build args
+  **Automatic build-arg labels:** all key-value pairs defined in `build-args.yaml` are automatically added to the Docker image labels and copied into `settings/description.yaml` with the `github.com/makefile-inc/agents-dev/build-arg/<ARG_NAME>` prefix.
 - **`labels.yaml` (optional):** YAML key-value map of extra image labels (for example, `go_version: "1.24.0"`). Its entries are added to the Docker image labels and copied into `settings/description.yaml` during deploy.
 - **`settings/devcontainer.json`:** must be placed inside `<final-name>/settings/devcontainer.json`. The `image` field is populated automatically from `dev-containers/final/tags.yaml` when a user runs `make ai/sync/dev-container`.
 - `settings/description.yaml` - copies to `.devcontainer/description.yaml` when a user runs `make ai/sync/dev-container`
@@ -582,7 +682,19 @@ Requirements for every image under `dev-containers/final/<name>/`:
 
 - `agent-dev/dev-containers/base/build` - build all base images from `dev-containers/base/`.
 - `agent-dev/dev-containers/final/build` - build all final images from `dev-containers/final/` using tags from `dev-containers/base/tags.yaml`.
+   
+  Params:
+  - `BUILD_ONLY`=*IMAGES_LIST* - comma separated names of final images for deploy. 
+       
+    Optional.
 - `agent-dev/dev-containers/deploy` - build and push all base and final images to the registry and update `tags.yaml` files.
+  
+  Params:
+  - `BUILD_ONLY`=*IMAGES_LIST* - comma separated names of final images for deploy. 
+          
+    **Warning** If param passed base images will not rebuild!
+
+    Optional.
 
 ### Skills
 
@@ -603,9 +715,12 @@ Checklist for adding a new suit:
 - **Register in `.agents-bases.yaml`:** add the suit key with its `skills` list and optional `dev_container` name.
 - **Prepare final dev container image:** if the suit requires a dedicated environment, add it under `dev-containers/final/<dev_container>/` and deploy it.
 - **Compose suits:** a suit in `.agents-bases.yaml` can reference multiple skill directories from `skills/` to form a composite bundle.
+  
+  **WARNING!** We do not support recursive base skills. You **should** add every base skill to list in each suit!
 - **Use symlinks to `external/` skills:** inside `skills/<suit-name>/`, you can create relative symlinks pointing to skills in `skills/external/<repo>/...` so external skills are included automatically without duplicating files.
 - **Add README:** add `README` file to suit dir `skills/SUIT_NAME/README` for show description in `ai/ls` and `ai/ls/suits` targets.
   Describe (in short) every skill.
+- **Skills dir prefix:** every custom skill directory created inside a suit must have the `SUIT_NAME-` prefix (for example, `go-project-workflow` inside `skills/go/`). Relative symlinks pointing to `skills/external/` should keep the original external skill directory name so it matches the `name` field in `SKILL.md`.
 
 #### Add and sync external
 

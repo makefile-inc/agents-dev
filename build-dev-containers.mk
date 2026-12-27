@@ -15,6 +15,8 @@ __BUILD_ARGS_BASENAME = build-args.yaml
 __LABELS_BASENAME = labels.yaml
 __BASE_IMAGES_BASE_IMAGE_BASENAME = .base_image_name
 
+__BUILD_ARG_LABEL_PREFIX = github.com/makefile-inc/agents-dev/build-arg/
+
 # INCLUDE_BUILD_BASE - add next sh functions:
 #   get_dir_path_from_dockerfile - resolve real directory path containing Dockerfile
 #     Prints resolved directory path to stdout.
@@ -79,7 +81,7 @@ __BASE_IMAGES_BASE_IMAGE_BASENAME = .base_image_name
 define INCLUDE_BUILD_BASE
 ${INCLUDE_ECHO} \
 ${INCLUDE_FS_CONSUME} \
-${INCLUDE_SPLIT} \
+${INCLUDE_STRINGS} \
 ${INCLUDE_DOCKER_UTILS} \
 ${INCLUDE_YAML_UTILS} \
 function __get_base_labels() { \
@@ -90,6 +92,7 @@ function __get_base_labels() { \
 	local version="$$5"; \
 	local tag="$$6"; \
 	local base_image_tag="$${7:-}"; \
+	local build_args_dict_name="$${8:-}"; \
 	local -n __dest_labels="$$dest_dict_name"; \
 	local -n __extra_labels="$$extra_dict_name"; \
 	local author="Nikolay Mitrofanov <n.mitrofanow@gmail.com>"; \
@@ -110,6 +113,14 @@ function __get_base_labels() { \
 	__dest_labels["tag"]="$$tag"; \
 	if [ -n "$$base_image_tag" ]; then \
 		__dest_labels["base_image_tag"]="$$base_image_tag"; \
+	fi; \
+	if [ -n "$$build_args_dict_name" ]; then \
+		local -n __src_build_args="$$build_args_dict_name"; \
+		local arg_k=""; \
+		for arg_k in "$${!__src_build_args[@]}"; do \
+			__dest_labels["$(__BUILD_ARG_LABEL_PREFIX)$${arg_k}"]="$${__src_build_args[$$arg_k]}"; \
+			__extra_labels["$${arg_k}"]="$${__src_build_args[$$arg_k]}"; \
+		done; \
 	fi; \
 	local labels_file="$${full_dir}/$(__LABELS_BASENAME)"; \
 	if [ -s "$$labels_file" ]; then \
@@ -287,7 +298,7 @@ function build_dev_image() { \
 	fi; \
 	local -A dest_labels=(); \
 	local -A extra_labels=(); \
-	if ! __get_base_labels "dest_labels" "extra_labels" "$$full_dir" "$$name" "$$version" "$$tag" "$$base_image_not_hashed"; then \
+	if ! __get_base_labels "dest_labels" "extra_labels" "$$full_dir" "$$name" "$$version" "$$tag" "$$base_image_not_hashed" "__base_image_args"; then \
 		return 1; \
 	fi; \
 	local result_tag=""; \
@@ -374,11 +385,31 @@ agent-dev/dev-containers/base/build: install/yq ## Build base images for final d
 	fi
 
 agent-dev/dev-containers/final/build: install/yq ## Build final dev container images
+	@##~ BUILD_ONLY=IMAGES_LIST - comma separated names of final images for deploy. Optional
 	@${INCLUDE_BUILD_BASE} \
+	declare -A for_build=(); \
+	if [ -n "$${BUILD_ONLY:-}" ]; then \
+		declare -a list_for_build=(); \
+		if ! split_by_comma "list_for_build" "$${BUILD_ONLY}" "trim_spaces"; then \
+			exit_with_err "Cannot split BUILD_ONLY '$$BUILD_ONLY' by comma"; \
+		fi; \
+		for img in "$${list_for_build[@]}"; do \
+			if [ -z "$$img" ]; then \
+				continue; \
+			fi; \
+			for_build["$$img"]="true"; \
+		done; \
+	fi; \
 	function __build_finals() { \
 		local name="$$1"; \
 		if [ ! -d "$$name" ]; then \
 			return 254; \
+		fi; \
+		if [[ "$${#for_build[@]}" != "0" ]]; then \
+			if [[ ! -v for_build["$$name"] ]]; then \
+				echo_warn "Image build '$$name' skipped by BUILD_ONLY"; \
+				return 254; \
+			fi; \
 		fi; \
 		local base_image_name=""; \
 		if ! base_image_name="$$(get_base_image_for_final_image "$$name")"; then \
@@ -393,6 +424,20 @@ agent-dev/dev-containers/final/build: install/yq ## Build final dev container im
 
 agent-dev/dev-containers/deploy: export DOCKER_IMAGE_BUILD_AND_PUSH = true
 agent-dev/dev-containers/deploy: export WRITE_TAGS = true
-agent-dev/dev-containers/deploy: agent-dev/dev-containers/base/build agent-dev/dev-containers/final/build ## Build base and final images dev container and push
+agent-dev/dev-containers/deploy: ## Build base and final images dev container and push
+	@##~ BUILD_ONLY=IMAGES_LIST - comma separated names of final images for deploy. Optional
+	@##~                        - if passed base images will not rebuild
+	@${INCLUDE_ECHO} \
+	if [ -z "$${BUILD_ONLY:-}" ]; then \
+		if ! $(MAKE) agent-dev/dev-containers/base/build; then \
+			exit_with_err "Base images cannot build"; \
+		fi; \
+	else \
+		echo_warn "Base images build skipped because BUILD_ONLY passed"; \
+	fi; \
+	if ! $(MAKE) agent-dev/dev-containers/final/build; then \
+		exit_with_err "Final images cannot build"; \
+	fi
+
 
 .PHONY: agent-dev/dev-containers/base/build agent-dev/dev-containers/final/build agent-dev/dev-containers/deploy
