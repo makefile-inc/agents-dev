@@ -81,7 +81,7 @@ __BUILD_ARG_LABEL_PREFIX = github.com/makefile-inc/agents-dev/build-arg/
 define INCLUDE_BUILD_BASE
 ${INCLUDE_ECHO} \
 ${INCLUDE_FS_CONSUME} \
-${INCLUDE_SPLIT} \
+${INCLUDE_STRINGS} \
 ${INCLUDE_DOCKER_UTILS} \
 ${INCLUDE_YAML_UTILS} \
 function __get_base_labels() { \
@@ -385,11 +385,31 @@ agent-dev/dev-containers/base/build: install/yq ## Build base images for final d
 	fi
 
 agent-dev/dev-containers/final/build: install/yq ## Build final dev container images
+	@##~ BUILD_ONLY=IMAGES_LIST - comma separated names of final images for deploy. Optional
 	@${INCLUDE_BUILD_BASE} \
+	declare -A for_build=(); \
+	if [ -n "$${BUILD_ONLY:-}" ]; then \
+		declare -a list_for_build=(); \
+		if ! split_by_comma "list_for_build" "$${BUILD_ONLY}" "trim_spaces"; then \
+			exit_with_err "Cannot split BUILD_ONLY '$$BUILD_ONLY' by comma"; \
+		fi; \
+		for img in "$${list_for_build[@]}"; do \
+			if [ -z "$$img" ]; then \
+				continue; \
+			fi; \
+			for_build["$$img"]="true"; \
+		done; \
+	fi; \
 	function __build_finals() { \
 		local name="$$1"; \
 		if [ ! -d "$$name" ]; then \
 			return 254; \
+		fi; \
+		if [[ "$${#for_build[@]}" != "0" ]]; then \
+			if [[ ! -v for_build["$$name"] ]]; then \
+				echo_warn "Image build '$$name' skipped by BUILD_ONLY"; \
+				return 254; \
+			fi; \
 		fi; \
 		local base_image_name=""; \
 		if ! base_image_name="$$(get_base_image_for_final_image "$$name")"; then \
@@ -404,6 +424,20 @@ agent-dev/dev-containers/final/build: install/yq ## Build final dev container im
 
 agent-dev/dev-containers/deploy: export DOCKER_IMAGE_BUILD_AND_PUSH = true
 agent-dev/dev-containers/deploy: export WRITE_TAGS = true
-agent-dev/dev-containers/deploy: agent-dev/dev-containers/base/build agent-dev/dev-containers/final/build ## Build base and final images dev container and push
+agent-dev/dev-containers/deploy: ## Build base and final images dev container and push
+	@##~ BUILD_ONLY=IMAGES_LIST - comma separated names of final images for deploy. Optional
+	@##~                        - if passed base images will not rebuild
+	@${INCLUDE_ECHO} \
+	if [ -z "$${BUILD_ONLY:-}" ]; then \
+		if ! $(MAKE) agent-dev/dev-containers/base/build; then \
+			exit_with_err "Base images cannot build"; \
+		fi; \
+	else \
+		echo_warn "Base images build skipped because BUILD_ONLY passed"; \
+	fi; \
+	if ! $(MAKE) agent-dev/dev-containers/final/build; then \
+		exit_with_err "Final images cannot build"; \
+	fi
+
 
 .PHONY: agent-dev/dev-containers/base/build agent-dev/dev-containers/final/build agent-dev/dev-containers/deploy

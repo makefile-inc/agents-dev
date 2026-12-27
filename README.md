@@ -682,7 +682,19 @@ Requirements for every image under `dev-containers/final/<name>/`:
 
 - `agent-dev/dev-containers/base/build` - build all base images from `dev-containers/base/`.
 - `agent-dev/dev-containers/final/build` - build all final images from `dev-containers/final/` using tags from `dev-containers/base/tags.yaml`.
+   
+  Params:
+  - `BUILD_ONLY`=*IMAGES_LIST* - comma separated names of final images for deploy. 
+       
+    Optional.
 - `agent-dev/dev-containers/deploy` - build and push all base and final images to the registry and update `tags.yaml` files.
+  
+  Params:
+  - `BUILD_ONLY`=*IMAGES_LIST* - comma separated names of final images for deploy. 
+          
+    **Warning** If param passed base images will not rebuild!
+    
+    Optional.
 
 ### Skills
 
