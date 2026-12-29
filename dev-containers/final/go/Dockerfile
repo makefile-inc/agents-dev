@@ -70,6 +70,21 @@ RUN --mount=type=cache,target=/root/.cache/go-build \
     mkdir -p "${GOPATH}/bin" "${GOPATH}/pkg" "${GOPATH}/src"; \
     chown -R "${USER_UID}:${USER_GID}" "${GOPATH}"
 
+RUN mkdir -p \
+        "${GOPATH}/bin" \
+        "${GOPATH}/pkg/mod" \
+        "${GOPATH}/src" \
+        "/home/${USERNAME}/.cache/go-build" \
+        "/home/${USERNAME}/.cache/golangci-lint" \
+        "/home/${USERNAME}/.config/go"; \
+    touch \
+        "${GOPATH}/pkg/mod/.keep" \
+        "/home/${USERNAME}/.cache/go-build/.keep"; \
+    chown -R "${USER_UID}:${USER_GID}" \
+        "${GOPATH}" \
+        "/home/${USERNAME}/.cache" \
+        "/home/${USERNAME}/.config"
+
 COPY ./post-start.sh /post-start.sh
 RUN chmod 555 /post-start.sh
 
