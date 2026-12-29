@@ -33,7 +33,7 @@ Checkout to target version:
 ```bash
 pushd .
 cd makefile-agents
-git fetch -a && git checkout v0.13.0
+git fetch -a && git checkout v0.14.0
 git submodule update --recursive --init 
 popd
 ```
@@ -78,7 +78,7 @@ export AGENTS_IS_NO_SUBMODULE=true
 to prevent fail sync operations.
 
 ```bash
-make common/git/submodule/upgrade SUBMODULE_DIR="makefile-agents" CHECKOUT_TO="v0.13.0"
+make common/git/submodule/upgrade SUBMODULE_DIR="makefile-agents" CHECKOUT_TO="v0.14.0"
 ```
 
 or to latest tag:
@@ -98,7 +98,7 @@ or manually:
 ```bash
 pushd .
 cd makefile-agents
-git fetch -a && git checkout v0.13.0
+git fetch -a && git checkout v0.14.0
 git submodule update --recursive
 popd
 ```
@@ -385,7 +385,7 @@ Open the integrated terminal inside VS Code (`Ctrl + ~` or **Terminal > New Term
 **WARNING: VS Code extension vs. CLI authentication & host isolation**
 - **Host `~/.cline` is NOT mounted:** By default, the dev container does **not** mount `~/.cline` from your host machine. The container uses its own isolated configuration initialized via `.devcontainer/.env` and `/pre-start.sh`, so your host credentials and global state remain untouched.
 - **Why the dev container is still essential:** The dev container isolates file system writes, shell command execution, installed toolchains, and environment scope from your host OS—allowing you to safely use Cline's auto-approve features (`-y` / `--yolo`) without risking your local machine.
-- **Bypassing the VS Code UI sign-in screen:** The Cline CLI (`~/.cline`) and the VS Code extension (`globalStorage/saoudrizwan.claude-dev`) store secrets separately. If you open the Cline sidebar in VS Code and see a login prompt despite having configured `.devcontainer/.env`, click **"Bring my own API key"** (or the back arrow `←` on the sign-in card), select your provider (e.g., `DeepSeek`), and paste your API key once—it will be persisted across container rebuilds in the `cline-storage` Docker volume.
+- **Bypassing the VS Code UI sign-in screen:** The Cline CLI (`~/.cline`) and the VS Code extension (`globalStorage/saoudrizwan.claude-dev`) store secrets separately. If you open the Cline sidebar in VS Code and see a login prompt despite having configured `.devcontainer/.env`, click **"Bring my own API key"** (or the back arrow `←` on the sign-in card), select your provider (e.g., `DeepSeek`), and paste your API key once—it will be persisted across container rebuilds in the `dev-container-cline-storage` Docker volume.
 
 
 ## Pre-definitions

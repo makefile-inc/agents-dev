@@ -22,9 +22,9 @@
     "${localWorkspaceFolder}/.devcontainer/.env"
   ],
   "mounts": [
-    "source=cline-storage,target=/home/vscode/.vscode-server/data/User/globalStorage/saoudrizwan.claude-dev,type=volume",
-    "source=go-mod-cache,target=/home/vscode/go/pkg/mod,type=volume",
-    "source=go-build-cache,target=/home/vscode/.cache/go-build,type=volume",
+    "source=dev-container-cline-storage,target=/home/vscode/.vscode-server/data/User/globalStorage/saoudrizwan.claude-dev,type=volume",
+    "source=dev-container-go-mod-cache,target=/home/vscode/go/pkg/mod,type=volume",
+    "source=dev-container-go-build-cache,target=/home/vscode/.cache/go-build,type=volume",
     "source=${localEnv:HOME}/.go-mod-proxy/socket,target=/run/goproxy,type=bind",
     "source=${localEnv:HOME}/go/pkg/mod/cache/download,target=/host-gomodcache,type=bind,readonly"
   ],

@@ -34,7 +34,10 @@ fi
 # prepare dirs
 mkdir -p "/home/$USERNAME/.vscode-server/bin" \
          "/home/$USERNAME/.vscode-server/data/Machine" \
-         "/home/$USERNAME/.vscode-server/data/User/globalStorage"
+         "/home/$USERNAME/.vscode-server/data/User/globalStorage/saoudrizwan.claude-dev" \
+         "/home/$USERNAME/.cache" \
+         "/home/$USERNAME/.config"
+touch "/home/$USERNAME/.vscode-server/data/User/globalStorage/saoudrizwan.claude-dev/.keep"
 chown -R "$USER_UID:$USER_GID" "/home/$USERNAME"
 
 # prepare sudo

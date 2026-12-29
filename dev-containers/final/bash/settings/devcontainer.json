@@ -17,7 +17,7 @@
     "${localWorkspaceFolder}/.devcontainer/.env"
   ],
   "mounts": [
-    "source=cline-storage,target=/home/vscode/.vscode-server/data/User/globalStorage/saoudrizwan.claude-dev,type=volume"
+    "source=dev-container-cline-storage,target=/home/vscode/.vscode-server/data/User/globalStorage/saoudrizwan.claude-dev,type=volume"
   ],
   "postCreateCommand": "/pre-start.sh"
 }
