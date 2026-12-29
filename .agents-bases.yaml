@@ -41,7 +41,6 @@ go:
 makefile-go:
   dev_container: "go"
   skills:
-  - "makefile.inc"
   - "go"
   - "makefile-go"
   - "security"
