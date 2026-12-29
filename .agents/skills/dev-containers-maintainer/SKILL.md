@@ -52,6 +52,7 @@ You are adding or modifying dev container images under `dev-containers/` in `age
   - `postCreateCommand` MUST invoke `/pre-start.sh` (e.g., `"postCreateCommand": "/pre-start.sh"`), otherwise Cline settings will not be initialized.
   - `runArgs` MUST include `"--env-file", ".devcontainer/.env"` so API keys and secrets are passed into the container.
   - Leave `image` as a placeholder; `make ai/sync/dev-container` populates it automatically from `dev-containers/final/tags.yaml`.
+  - Use `dev-container-` prefix for all bind volumes, created in `mounts`.
 
 ## Build & Verification Targets
 
