@@ -16,7 +16,7 @@
     }
   },
   "remoteUser": "vscode",
-  "initializeCommand": "mkdir -p -m 0700 \"${HOME}/.go-mod-proxy/socket\"",
+  "initializeCommand": "mkdir -p -m 0700 \"${HOME}/.lite-llm/socket\" && mkdir -p -m 0700 \"${HOME}/.go-mod-proxy/socket\"",
   "runArgs": [
     "--env-file",
     "${localWorkspaceFolder}/.devcontainer/.env"
@@ -26,11 +26,12 @@
     "source=dev-container-go-mod-cache,target=/home/vscode/go/pkg/mod,type=volume",
     "source=dev-container-go-build-cache,target=/home/vscode/.cache/go-build,type=volume",
     "source=${localEnv:HOME}/.go-mod-proxy/socket,target=/run/goproxy,type=bind",
+    "source=${localEnv:HOME}/.lite-llm/socket,target=/run/lite-llm,type=bind",
     "source=${localEnv:HOME}/go/pkg/mod/cache/download,target=/host-gomodcache,type=bind,readonly"
   ],
   "containerEnv": {
     "GOPROXY": "http://127.0.0.1:18877,file:///host-gomodcache,https://golang.org,direct"
   },
   "postCreateCommand": "/pre-start.sh",
-  "postStartCommand": "/post-start.sh"
+  "postStartCommand": "/start-lite-llm-bridge.sh && /start-go-mod-proxy-bridge.sh"
 }

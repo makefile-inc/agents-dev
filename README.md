@@ -238,6 +238,124 @@ Our final dev container images are built and maintained by us and already includ
 - Press `Ctrl+Shift+P` (or `Cmd+Shift+P` on macOS).
 - Run **Dev Containers: Rebuild container** or **Dev Containers: Rebuild container without cache**.
 
+### Optional: Local LiteLLM Proxy via UNIX Socket
+
+All dev containers mount `${HOME}/.lite-llm/socket` to `/run/lite-llm` and automatically start a local bridge to `http://127.0.0.1:18878/v1` via `/start-lite-llm-bridge.sh` when `lite-llm.sock` is present. This lets containers reach a local or LAN LLM server without exposing host TCP ports or modifying `devcontainer.json`.
+
+1. Create the host directory with `0700` permissions and save `~/.lite-llm/config.yaml` and `~/.lite-llm/docker-compose.yaml`:
+  ```bash 
+  mkdir -p -m 0700 "${HOME}/.lite-llm/socket"
+  ```
+
+- `~/.lite-llm/docker-compose.yaml`:
+```yaml
+name: "${COMPOSE_LITE_LLM_PROJECT:-lite-llm}"
+
+services:
+  init:
+    image: busybox:stable-musl
+    container_name: local-lite-llm-init
+    user: "0:0"
+    read_only: true
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+    security_opt:
+      - "no-new-privileges:true"
+    command: ["sh", "-c", "chown -R 65534:65534 /sock"]
+    volumes:
+      - type: bind
+        source: "${LITELLM_SOCK_DIR:-${HOME}/.lite-llm/socket}"
+        target: /sock
+
+  gateway:
+    image: <YOUR_LITELLM_IMAGE>
+    read_only: true
+    container_name: local-lite-llm
+    cap_drop:
+      - ALL
+    security_opt:
+      - "no-new-privileges:true"
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    user: "65534:65534"
+    environment:
+      HOME: /tmp
+    volumes:
+      - type: bind
+        source: "${LITELLM_SOCK_DIR:-${HOME}/.lite-llm/socket}"
+        target: /sock
+      - type: bind
+        source: "${LITELLM_CONFIG_FILE:-${HOME}/.lite-llm/config.yaml}"
+        target: /config/config.yaml:ro
+```
+
+- `~/.lite-llm/config.yaml`:
+  - base:
+    ```yaml
+    model_list:
+      - model_name: coder-fast
+        litellm_params:
+          model: openai/your-model-name
+          api_base: <GPU_SERVER_URL>/v1
+          api_key: dummy
+
+    litellm_settings:
+      drop_params: true
+      request_timeout: 600
+    ```
+  - with fallback:
+    ```yaml
+    model_list:
+      - model_name: coder-fast
+        litellm_params:
+          model: openai/your-fast-model
+          api_base: <GPU_SERVER_URL>/v1
+          api_key: dummy
+
+      - model_name: coder-reasoning
+        litellm_params:
+          model: openai/your-reasoning-model
+          api_base: <GPU_SERVER_URL>/v1
+          api_key: dummy
+
+      - model_name: coder-fallback
+        litellm_params:
+          model: deepseek/deepseek-chat
+          api_key: os.environ/FALLBACK_API_KEY
+
+    router_settings:
+      routing_strategy: simple-shuffle
+      num_retries: 2
+      timeout: 600
+      fallbacks:
+        - coder-fast:
+            - coder-fallback
+        - coder-reasoning:
+            - coder-fallback
+
+    litellm_settings:
+      drop_params: true
+      request_timeout: 600
+    ```
+
+2. Start the proxy on your host (pass your host `UID`/`GID` so the socket directory stays owned by you):
+```bash
+docker compose -f "${HOME}/.lite-llm/docker-compose.yaml" up -d
+```
+
+3. Configure `.devcontainer/.env` to point Cline at the local socket bridge:
+```
+CLINE_PROVIDER=openai-compatible
+CLINE_API_KEY=dummy
+CLINE_MODEL=coder-fast
+CLINE_BASE_URL=http://127.0.0.1:18878/v1
+```
+
 ### Optional: Local Go Module Proxy for `go` Dev Container
 
 The `go` dev container configures `GOPROXY` as:
@@ -597,12 +715,14 @@ The goal of `dev-containers/` is to build and publish all dev container images o
 Directory structure:
 ```text
 dev-containers/
-├── example.env                 # Reference .env template copied to projects on sync
-├── .scripts/                   # Shared setup scripts copied into build context before build
-│   └── apt-install.sh          # Utils script for install apt packages with apt initialization and cleanup
-│   └── init-base.sh            # Initializes base images (install base apt packages, prepare directories, install node and cline)
-│   └── pre-start.sh            # Initializes Cline settings inside the container
-│   └── prompt-run.sh           # Cline wrapper to run cline cli with prompt from .prompt-input.md
+├── example.env                  # Reference .env template copied to projects on sync
+├── .scripts/                    # Shared setup scripts copied into build context before build
+│   └── apt-install.sh           # Utils script for install apt packages with apt initialization and cleanup
+│   └── init-base.sh             # Initializes base images (install base apt packages, prepare directories, install node and cline)
+│   └── pre-start.sh             # Initializes Cline settings inside the container
+│   └── prompt-run.sh            # Cline wrapper to run cline cli with prompt from .prompt-input.md
+│   └── start-uds-bridge.sh      # Defines `start_uds_bridge` to forward a UNIX socket to `127.0.0.1:<port>` via socat.
+|  `└── start-lite-llm-bridge.sh # Starts the UDS bridge for `/run/lite-llm/lite-llm.sock` on port `18878`.
 ├── base/                       # Base OS/runtime images
 │   ├── tags.yaml               # Auto-updated map of built base image tags
 │   └── <base-name>/
@@ -630,7 +750,7 @@ We intentionally build our own base images so builds are reproducible and do not
 
 Requirements for every image under `dev-containers/base/<name>/`:
 - please set base image for base into file `.base_image_name`. This image passed as `BASE_IMAGE` build arg during build
-- prepare `build-args.yaml`, this file **should** contains `NODE_VERSION` arg and `CLINE_VERSION`, otherwise `init-base.sh` will fail.
+- prepare `build-args.yaml`, this file **should** contains `NODE_VERSION` arg and `CLINE_VERSION` for base images for final, otherwise `init-base.sh` will fail.
 - **`labels.yaml` (optional):** YAML key-value map of extra image labels (for example, `go_version: "1.24.0"`). Its entries are added to the Docker image labels and copied into `settings/description.yaml` during deploy.
   **Automatic build-arg labels:** all key-value pairs defined in `build-args.yaml` are automatically added to the Docker image labels and copied into `settings/description.yaml` with the `github.com/makefile-inc/agents-dev/build-arg/<ARG_NAME>` prefix.
 - **labels.yaml (optional):** YAML key-value map of extra image labels (for example, `custom_label: "value"`). Its entries are added to the Docker image labels (and can override auto-generated build-arg labels) and copied into `settings/description.yaml` during deploy.
@@ -651,6 +771,7 @@ Requirements for every image under `dev-containers/base/<name>/`:
   - `ripgrep`
   - `fd-find`
   - `tree`
+  - `socat`
   - `yq`
   - `jq`
 - copies `.scripts/init-base.sh` to `/init-base.sh`, runs `/init-base.sh` and remove `/init-base.sh`
@@ -659,7 +780,10 @@ Requirements for every image under `dev-containers/base/<name>/`:
   - install `Node.js` and `Cline` as root and link to `/usr/local/bin`
 - `RUN` docker command with run `/init-base.sh` should contains `--mount=type=cache,target=/root/.npm` `RUN` argument
   for prevent save `npm` cache to image 
-- copies `.scripts/pre-start.sh` to `/pre-start.sh`
+- copies: 
+  - `.scripts/pre-start.sh` to `/pre-start.sh` and chmod to `555`
+  - `./.scripts/start-uds-bridge.sh` to `/start-uds-bridge.sh` and chmod to `555`
+  - `./.scripts/start-lite-llm-bridge.sh` to `/start-lite-llm-bridge.sh` and chmod to `555`
 
 #### Final
 
@@ -677,6 +801,8 @@ Requirements for every image under `dev-containers/final/<name>/`:
 - **Mandatory `devcontainer.json` settings:**
   - `postCreateCommand` **must** invoke `pre-start.sh` (e.g., `"postCreateCommand": "/pre-start.sh"`), otherwise Cline configuration will not be initialized.
   - `runArgs` **must** include `"--env-file", ".devcontainer/.env"` so environment variables and API secrets are passed into the container.
+  - `postStartCommand` running `/start-lite-llm-bridge.sh` (chained with any image-specific bridge scripts like `/start-go-mod-proxy-bridge.sh`).
+  - `initializeCommand` creating host socket directories (`~/.lite-llm/socket`) with `0700` permissions, mounted under `/run/`.
 
 #### Build & Deploy targets
 

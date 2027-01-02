@@ -1,61 +1,62 @@
 ---
 name: dev-containers-maintainer
-description: Create, update, and build base and final dev-container images in the `agents-dev` repository.
+description: Maintain and build base, service, and final dev-container images inside `agents-dev`.
 ---
 
-# Maintaining Dev Container Images (`agents-dev`)
+# Dev Container Image Maintenance
 
-You are adding or modifying dev container images under `dev-containers/` in `agents-dev`.
+Guide for creating and updating images located under `dev-containers/`.
 
-## Core Principles
+## Core Rules
 
-- All base and final images are built and published by `agents-dev` to ensure reproducible environments without depending on mutable third-party base tags.
-- Every image directory MUST contain a `VERSION` file with a semantic version (e.g., `0.1.0`). Always increment `VERSION` whenever modifying `Dockerfile`, build arguments, or container settings.
-- Keep final images minimal: common OS setup, user creation, `nvm`/`Node.js`, `cline`, and `/pre-start.sh` live in base images via shared scripts in `.scripts/`.
+- Build and publish every image inside `agents-dev` to keep environments reproducible without mutable external tags.
+- Include a `VERSION` file with a semantic version (such as `0.1.0`) in each image folder and bump it on any change to `Dockerfile`, scripts, build arguments, or settings.
+- Keep final images focused on language tools; place OS setup, user setup, Node/Cline runtime, and common bridge helpers in base images via `.scripts/`.
 
-## Directory Layout
+## Folder Structure
 
-- `dev-containers/example.env` — reference `.env` template copied to consumer projects as `.devcontainer/.env` on sync.
-- `dev-containers/.scripts/` — shared scripts copied into the Docker build context before every build:
-  - `apt-install.sh` — non-interactive `apt-get` wrapper with retries and cache cleanup.
-  - `init-base.sh` — sets up non-root user/group, VS Code Server directories, passwordless `sudo` with `env_keep`, global `nvm` + `Node.js` + `cline` under `/usr/local/nvm` (symlinked into `/usr/local/bin`), and permissions on `/pre-start.sh`.
-  - `pre-start.sh` — runtime container initialization script invoked via `postCreateCommand`.
-  - `prompt-run.sh` — run `cline` command with prompt written in `.prompt-input.md`.
-- `dev-containers/base/<base-name>/` — base OS/runtime images (`Dockerfile`, `VERSION`, optional `build-args.yaml`, optional `labels.yaml`).
-- `dev-containers/final/<final-name>/` — project-ready images built on top of a base image (`Dockerfile`, `VERSION`, `.base_image_name`, optional `build-args.yaml`, optional `labels.yaml`, `settings/devcontainer.json`, optional `settings/description.yaml`).
+- `dev-containers/example.env` — template copied into target repositories as `.devcontainer/.env`.
+- `dev-containers/.scripts/` — shared scripts copied into the Docker build context:
+  - `apt-install.sh` — non-interactive `apt-get` installer with retry logic and cache cleanup.
+  - `init-base.sh` — creates non-root user, VS Code folders, passwordless `sudo`, global `nvm` + `Node.js` + `cline`, and sets permissions on runtime scripts.
+  - `pre-start.sh` — configures Cline auth and links skill folders during `postCreateCommand`.
+  - `prompt-run.sh` — runs `cline` appending `.prompt-input.md` contents when present.
+  - `start-uds-bridge.sh` — defines `start_uds_bridge` helper to forward a UNIX socket to `127.0.0.1:<port>` via `socat`.
+  - `start-lite-llm-bridge.sh` — launches the UDS-to-TCP bridge for `/run/lite-llm/lite-llm.sock` on port `18878`.
+- `dev-containers/base/<name>/` — base OS/runtime images for final dev containers or standalone host sidecar services (`Dockerfile`, `VERSION`, `.base_image_name`, optional `build-args.yaml` and `labels.yaml`).
+- `dev-containers/final/<name>/` — project dev containers derived from a base image (`Dockerfile`, `VERSION`, `.base_image_name`, `settings/devcontainer.json`, optional `build-args.yaml`, `labels.yaml`, and `settings/description.yaml`).
 
-## Adding or Updating a Base Image (`dev-containers/base/<name>/`)
+## Base & Service Images (`dev-containers/base/<name>/`)
 
-- Create or edit `dev-containers/base/<name>/Dockerfile`:
-  - Define build args (`USERNAME`, `USER_UID`, `USER_GID`, `NODE_VERSION`) and persist them via `ENV` so downstream final images inherit them automatically.
-  - Copy `VERSION` to `/VERSION` before all `RUN` command.
-  - Install base packages using `.scripts/apt-install.sh` (removing the script in the same `RUN` layer).
-  - Copy `.scripts/pre-start.sh` to `/pre-start.sh` and run `.scripts/init-base.sh` (removing `init-base.sh` in the same `RUN` layer) to configure the user, `nvm`, **Cline**, and `/pre-start.sh` and copy `.scripts/prompt-run.sh` to `/usr/local/bin/prompt-run` (should `chmod 555 /usr/local/bin/prompt-run`).
-  - `RUN` command with `/init-base.sh` run **should** contains `--mount=type=cache,target=/root/.npm` `RUN` argument.
-- Ensure **Cline** is installed in every base image so all downstream final images inherit a ready-to-use agent runtime.
-- Create or increment `dev-containers/base/<name>/VERSION`.
-- Optionally add `build-args.yaml` with `KEY: VALUE` pairs passed to `docker build`.
-- Optionally add `labels.yaml` with `KEY: VALUE` pairs attached as extra Docker image labels.
+Base directories hold two image kinds:
+1. **Runtime base images** (e.g., `bookworm`) used as parents for `final/` images.
+2. **Standalone service images** (e.g., `lite-llm`) run via Docker Compose on the host without `final/` children.
 
-## Adding or Updating a Final Image (`dev-containers/final/<name>/`)
+Requirements for all `base/` images:
+- Create `.base_image_name` with the upstream parent image reference (passed as `BASE_IMAGE`).
+- Create or bump `VERSION` and copy it to `/VERSION` before `RUN` steps.
+- Add optional `build-args.yaml` and `labels.yaml` maps as needed.
 
-- Create `.base_image_name` containing the exact directory name of the parent image from `dev-containers/base/` (passed automatically as `BASE_IMAGE` build arg).
-- Create or edit `Dockerfile`:
-  - Start with `ARG BASE_IMAGE` and `FROM ${BASE_IMAGE}`.
-  - Do NOT re-install `cline`, `nvm`, re-copy `/pre-start.sh` or re-copy `/usr/local/bin/prompt-run` — they are inherited from the base image.
-  - Install language/tooling packages via `.scripts/apt-install.sh` (and remove `/apt-install.sh` in the same `RUN` layer).
-  - Switch to the non-root user at the end with `USER ${USERNAME}` (inherited via `ENV` from the base image).
-- Create or increment `VERSION`.
-- Copy `VERSION` to `/VERSION` before all `RUN` command.
-- Optionally add `labels.yaml` with `KEY: VALUE` pairs (for example, `go_version: "1.24.0"`); entries are attached as extra Docker image labels and automatically written to `settings/description.yaml` during `deploy`.
-- Create `settings/devcontainer.json` with these mandatory rules:
-  - `postCreateCommand` MUST invoke `/pre-start.sh` (e.g., `"postCreateCommand": "/pre-start.sh"`), otherwise Cline settings will not be initialized.
-  - `runArgs` MUST include `"--env-file", ".devcontainer/.env"` so API keys and secrets are passed into the container.
-  - Leave `image` as a placeholder; `make ai/sync/dev-container` populates it automatically from `dev-containers/final/tags.yaml`.
-  - Use `dev-container-` prefix for all bind volumes, created in `mounts`.
+Additional requirements for **runtime base images** (not required for standalone service images):
+- Define `NODE_VERSION` and `CLINE_VERSION` in `build-args.yaml`, and persist `USERNAME`, `USER_UID`, `USER_GID`, and `NODE_VERSION` via `ENV` in `Dockerfile`.
+- Install required packages (`ca-certificates`, `curl`, `git`, `sudo`, `openssh-client`, `ripgrep`, `fd-find`, `tree`, `socat`, `yq`, `jq`) using `.scripts/apt-install.sh` and remove the script in the same layer.
+- Copy `.scripts/pre-start.sh`, `.scripts/start-uds-bridge.sh`, and `.scripts/start-lite-llm-bridge.sh` to `/` (`chmod 555`), copy `.scripts/prompt-run.sh` to `/usr/local/bin/prompt-run` (`chmod 555`), and run `/init-base.sh` with `--mount=type=cache,target=/root/.npm` before deleting it.
 
-## Build & Verification Targets
+## Final Images (`dev-containers/final/<name>/`)
 
-- Build base images only: `make agent-dev/dev-containers/base/build`
-- Build final images only: `make agent-dev/dev-containers/final/build`
-- Build, push all images, and update `tags.yaml`: `make agent-dev/dev-containers/deploy`
+- Set `.base_image_name` to the parent folder name from `dev-containers/base/`.
+- Start `Dockerfile` with `ARG BASE_IMAGE` and `FROM ${BASE_IMAGE}`, copy `VERSION` to `/VERSION`, install language tools via `.scripts/apt-install.sh`, and end with `USER ${USERNAME}`.
+- Do not reinstall `cline`, `nvm`, or base scripts already provided by the runtime base image; only add container-specific bridge scripts (e.g., `start-go-mod-proxy-bridge.sh`) if needed.
+- Configure `settings/devcontainer.json`:
+  - Leave `image` as a placeholder for `make ai/sync/dev-container`.
+  - Include `"--env-file", "${localWorkspaceFolder}/.devcontainer/.env"` in `runArgs`.
+  - Run `/pre-start.sh` in `postCreateCommand`.
+  - Run `/start-lite-llm-bridge.sh` (chained with any image-specific bridge scripts) in `postStartCommand`.
+  - Create host socket directories (`~/.lite-llm/socket`, etc.) with `0700` permissions in `initializeCommand` and bind-mount them under `/run/`.
+  - Prefix named Docker volumes in `mounts` with `dev-container-`.
+
+## Build Commands
+
+- Build base/service images: `make agent-dev/dev-containers/base/build`
+- Build final images: `make agent-dev/dev-containers/final/build`
+- Build, push, and update `tags.yaml`: `make agent-dev/dev-containers/deploy`
