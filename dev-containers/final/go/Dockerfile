@@ -22,7 +22,6 @@ RUN chmod 700 /apt-install.sh && \
         build-essential \
         pkg-config \
         make \
-        socat \
         shellcheck \
     && rm -f /apt-install.sh
 
@@ -85,7 +84,7 @@ RUN mkdir -p \
         "/home/${USERNAME}/.cache" \
         "/home/${USERNAME}/.config"
 
-COPY ./post-start.sh /post-start.sh
-RUN chmod 555 /post-start.sh
+COPY ./start-go-mod-proxy-bridge.sh /start-go-mod-proxy-bridge.sh
+RUN chmod 555 /start-go-mod-proxy-bridge.sh
 
 USER $USERNAME

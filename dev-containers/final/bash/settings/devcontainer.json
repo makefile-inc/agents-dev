@@ -11,13 +11,16 @@
       }
     }
   },
+  "initializeCommand": "mkdir -p -m 0700 \"${HOME}/.lite-llm/socket\"",
   "remoteUser": "vscode",
   "runArgs": [
     "--env-file",
     "${localWorkspaceFolder}/.devcontainer/.env"
   ],
   "mounts": [
-    "source=dev-container-cline-storage,target=/home/vscode/.vscode-server/data/User/globalStorage/saoudrizwan.claude-dev,type=volume"
+    "source=dev-container-cline-storage,target=/home/vscode/.vscode-server/data/User/globalStorage/saoudrizwan.claude-dev,type=volume",
+    "source=${localEnv:HOME}/.lite-llm/socket,target=/run/lite-llm,type=bind"
   ],
-  "postCreateCommand": "/pre-start.sh"
+  "postCreateCommand": "/pre-start.sh",
+  "postStartCommand": "/start-lite-llm-bridge.sh"
 }
